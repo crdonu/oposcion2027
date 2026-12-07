@@ -4,6 +4,7 @@ import * as uc from '../../application/useCases';
 import { aplicarAdicion, leerAdicion, planAdicion, type Adicion, type PlanAdicion } from '../../application/anadir';
 import { copiaPrevia } from '../../infrastructure/CopiaPrevia';
 import { AnadirDialog } from '../components/AnadirDialog';
+import { useDriveSync } from '../state/DriveSync';
 import { useStore } from '../state/AppStore';
 import { Icon } from '../components/Icons';
 import { PageHeader, Segmented } from '../components/ui';
@@ -16,6 +17,7 @@ export function AjustesPage({ onLogout, cloud }: { onLogout: () => void; cloud: 
   const [msgAnadir, setMsgAnadir] = useState('');
   const [pendiente, setPendiente] = useState<{ archivo: string; adicion: Adicion; plan: PlanAdicion } | null>(null);
   const [copia, setCopia] = useState(() => copiaPrevia.leer());
+  const drive = useDriveSync();
   const canInstall = useSyncExternalStore(pwa.subscribe, pwa.canInstall);
 
   const exportar = () => {
@@ -82,6 +84,22 @@ export function AjustesPage({ onLogout, cloud }: { onLogout: () => void; cloud: 
           <span><button className="btn primary" onClick={() => void pwa.install()}>Instalar aplicación</button></span>
         ) : (
           <p className="small muted">En Android: menú ⋮ de Chrome → «Instalar aplicación» o «Añadir a pantalla de inicio». En iPhone: botón Compartir de Safari → «Añadir a pantalla de inicio».</p>
+        )}
+      </section>
+      <section className="settings-block">
+        <h2>Copia para Claude en Drive</h2>
+        {drive.disponible ? (
+          <>
+            <p className="small muted">La app guarda todo lo que tienes escrito en el documento «Oposición – contenido de la app» de tu Drive, para que Claude pueda consultarlo. Se actualiza solo mientras usas la app; si Google pide permiso otra vez, pulsa el botón.</p>
+            <span className="row gap-2 wrap">
+              <button className="btn primary" disabled={drive.estado.enCurso} onClick={() => void drive.actualizarAhora()}>{drive.estado.enCurso ? 'Actualizando…' : 'Actualizar en Drive'}</button>
+              {drive.estado.url && <a className="link-btn" href={drive.estado.url} target="_blank" rel="noreferrer">Abrir el documento</a>}
+            </span>
+            {drive.estado.ultima && <p className="small muted">Última copia: {new Date(drive.estado.ultima).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>}
+            {drive.estado.error && <p className="small error">{drive.estado.error}</p>}
+          </>
+        ) : (
+          <p className="small muted">Pendiente de configurar.</p>
         )}
       </section>
       <section className="settings-block">

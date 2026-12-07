@@ -24,3 +24,9 @@ export const PASSWORD_SHA256 = '8a9266cadbfd383bcc14df0176d4c6f8520ace0a7141fcc0
 
 export const STORAGE_KEY = 'oposicion-app:data';
 export const SESSION_KEY = 'oposicion-app:session';
+
+/**
+ * Id de cliente OAuth (Google Auth Platform → Clientes → Aplicación web) para guardar la copia
+ * del contenido en Drive. No es secreto. Vacío: la copia en Drive está desactivada.
+ */
+export const GOOGLE_CLIENT_ID = '';

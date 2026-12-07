@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import type { AuthService, DataRepository } from '../application/ports';
+import type { AuthService, ContentPublisher, DataRepository } from '../application/ports';
+import { DriveSyncProvider } from './state/DriveSync';
 import { AppStoreProvider } from './state/AppStore';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
@@ -13,7 +14,7 @@ import { ConvocatoriaPage } from './pages/ConvocatoriaPage';
 import { NormativaPage } from './pages/NormativaPage';
 import { AjustesPage } from './pages/AjustesPage';
 
-export function App({ auth, repository, cloud }: { auth: AuthService; repository: DataRepository; cloud: boolean }) {
+export function App({ auth, repository, cloud, publisher }: { auth: AuthService; repository: DataRepository; cloud: boolean; publisher: ContentPublisher }) {
   const [logged, setLogged] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export function App({ auth, repository, cloud }: { auth: AuthService; repository
 
   return (
     <AppStoreProvider repository={repository}>
+      <DriveSyncProvider publisher={publisher}>
       <HashRouter>
         <Layout>
           <Routes>
@@ -44,6 +46,7 @@ export function App({ auth, repository, cloud }: { auth: AuthService; repository
           </Routes>
         </Layout>
       </HashRouter>
+      </DriveSyncProvider>
     </AppStoreProvider>
   );
 }

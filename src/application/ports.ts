@@ -26,3 +26,13 @@ export interface AuthService {
   login(credentials: Credentials): Promise<boolean>;
   logout(): Promise<void>;
 }
+
+/** Copia del contenido en un sitio externo (Drive) para que otras herramientas lo lean. */
+export interface ContentPublisher {
+  /** false si falta configurarlo. */
+  readonly disponible: boolean;
+  /** true si ya hay permiso vigente y se puede publicar sin preguntar a la usuaria. */
+  tienePermiso(): boolean;
+  /** Publica el documento. Con pedirPermiso=true puede abrir la ventana de permiso de Google. */
+  publicar(html: string, opciones: { pedirPermiso: boolean }): Promise<{ ok: true; url: string } | { ok: false; error: string }>;
+}

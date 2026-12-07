@@ -63,8 +63,11 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
 
         <div className="props">
           <span className="muted">Número</span>
-          <input className="num-input" type="number" min={1} value={ficha.numero} aria-label="Número"
-            onChange={(e) => run((d) => uc.editarFicha(d, id, { numero: Number(e.target.value) || ficha.numero }))} />
+          <input className="num-input" type="number" min={0} value={ficha.numero} aria-label="Número"
+            onChange={(e) => {
+              const n = Number(e.target.value);
+              if (e.target.value !== '' && Number.isInteger(n) && n >= 0) run((d) => uc.editarFicha(d, id, { numero: n }));
+            }} />
           <span className="muted">Estado</span>
           <select className={`estado-select chip-${ficha.estado}`} value={ficha.estado} aria-label="Estado"
             onChange={(e) => run((d) => uc.cambiarEstado(d, id, e.target.value as Estado))}>

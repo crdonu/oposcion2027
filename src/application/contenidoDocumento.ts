@@ -3,23 +3,15 @@
 import type { AppData, Enlace, Ficha, FichaKind, Nota } from '../domain/entities';
 import { ESTADO_LABEL, TAREA_TIPO_LABEL } from '../domain/entities';
 import { fichasDe, nombreFicha, progresoPasos } from '../domain/rules';
+import { bloques, trozos, type Item } from '../domain/textoNota';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** Texto de nota con **negrita** y viñetas "- " → HTML. */
+/** Texto de nota con **negrita** y viñetas (anidadas) → HTML. */
 function textoHtml(texto: string): string {
-  const inline = (l: string) => esc(l).replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>');
-  const out: string[] = [];
-  let lista: string[] = [];
-  const cerrar = () => { if (lista.length) { out.push(`<ul>${lista.map((i) => `<li>${i}</li>`).join('')}</ul>`); lista = []; } };
-  for (const linea of texto.split('\n')) {
-    const m = /^\s*[-•]\s+(.*)$/.exec(linea);
-    if (m) { lista.push(inline(m[1])); continue; }
-    cerrar();
-    if (linea.trim()) out.push(`<p>${inline(linea)}</p>`);
-  }
-  cerrar();
-  return out.join('');
+  const inline = (l: string) => trozos(l).map(([t, b]) => (b ? `<b>${esc(t)}</b>` : esc(t))).join('');
+  const lista = (items: Item[]): string => `<ul>${items.map((it) => `<li>${inline(it.texto)}${it.hijos.length ? lista(it.hijos) : ''}</li>`).join('')}</ul>`;
+  return bloques(texto).map((b) => (b.tipo === 'lista' ? lista(b.items) : b.texto.trim() ? `<p>${inline(b.texto)}</p>` : '')).join('');
 }
 
 const fecha = (iso: string) => {

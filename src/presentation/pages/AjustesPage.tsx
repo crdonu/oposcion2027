@@ -2,7 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { pwa } from '../../infrastructure/pwa';
 import * as uc from '../../application/useCases';
 import { aplicarAdicion, leerAdicion, planAdicion, type Adicion, type PlanAdicion } from '../../application/anadir';
-import { convertirIndice, quitarPasosAntiguos } from '../../application/indice';
+import { convertirIndice } from '../../application/indice';
 import { copiaPrevia } from '../../infrastructure/CopiaPrevia';
 import { AnadirDialog } from '../components/AnadirDialog';
 import { useDriveSync } from '../state/DriveSync';
@@ -23,22 +23,6 @@ export function AjustesPage({ onLogout, cloud }: { onLogout: () => void; cloud: 
   const drive = useDriveSync();
   const QUE_INDICE = 'el paso al índice nuevo';
   const indicePendiente = convertirIndice(data).plan.cambios > 0;
-  // Temporal: borrar los pasos antiguos de los apartados. Se quitará cuando ya no haga falta.
-  const QUE_ANTIGUOS = 'el borrado de los pasos antiguos';
-  const pasosAntiguos = indicePendiente ? 0 : quitarPasosAntiguos(data).plan.cambios;
-  const [borrado, setBorrado] = useState<PlanAdicion | null>(null);
-  const previaAntiguos = () => {
-    setMsgIndice('');
-    const { plan } = quitarPasosAntiguos(data);
-    setBorrado({ lineas: plan.lineas.map((l) => ({ ...l, kind: 'apartado' })), avisos: plan.avisos, repetidos: 0, total: plan.cambios });
-  };
-  const confirmarAntiguos = () => {
-    copiaPrevia.guardar(data, QUE_ANTIGUOS);
-    setCopia(copiaPrevia.leer());
-    run((d) => quitarPasosAntiguos(d).data);
-    setBorrado(null);
-    setMsgIndice('Hecho: en los apartados quedan solo los pasos de la hoja de correcciones.');
-  };
 
   const previaIndice = () => {
     setMsgIndice('');
@@ -102,8 +86,7 @@ export function AjustesPage({ onLogout, cloud }: { onLogout: () => void; cloud: 
     copiaPrevia.borrar();
     setCopia(null);
     if (queCopia === QUE_INDICE) setMsgIndice('Se ha deshecho el paso al índice nuevo.');
-    else if (queCopia === QUE_ANTIGUOS) setMsgIndice('Se han recuperado los pasos antiguos.');
-    else setMsgAnadir('Se ha deshecho la última adición.');
+    else setMsgAnadir(`Se ha deshecho ${queCopia}.`);
   };
   const botonDeshacer = copia && (
     <button className="btn" onClick={deshacerAdicion}>
@@ -172,26 +155,20 @@ export function AjustesPage({ onLogout, cloud }: { onLogout: () => void; cloud: 
         )}
         <span className="row gap-2 wrap">
           {indicePendiente && <button className="btn primary" onClick={previaIndice}>Pasar al índice nuevo…</button>}
-          {pasosAntiguos > 0 && <button className="btn" onClick={previaAntiguos}>Borrar los pasos antiguos ({pasosAntiguos})…</button>}
-          {(copia?.que === QUE_INDICE || copia?.que === QUE_ANTIGUOS) && botonDeshacer}
+          {copia?.que === QUE_INDICE && botonDeshacer}
         </span>
-        {pasosAntiguos > 0 && <p className="small muted">Borra de los apartados los pasos que no vienen de la hoja de correcciones (los que no dicen quién lo pide). Las notas, los enlaces y las tareas no se tocan. Antes enseña la lista.</p>}
         {msgIndice && <p className="small">{msgIndice}</p>}
       </section>
       {conversion && (
         <AnadirDialog plan={conversion} onConfirm={confirmarIndice} onClose={() => setConversion(null)}
           textos={{ titulo: 'Pasar al índice nuevo', nada: 'Los apartados ya siguen el índice nuevo', boton: 'Pasar al índice nuevo' }} />
       )}
-      {borrado && (
-        <AnadirDialog plan={borrado} onConfirm={confirmarAntiguos} onClose={() => setBorrado(null)}
-          textos={{ titulo: `Se van a borrar ${borrado.total} pasos`, nada: 'No hay pasos antiguos', boton: 'Borrar los pasos' }} />
-      )}
       <section className="settings-block">
         <h2>Añadir desde un archivo</h2>
         <p className="small muted">Suma a tus datos lo que venga en el archivo (pasos con todos sus campos, notas, enlaces, tareas o requisitos). No borra ni cambia nada de lo que ya tienes.</p>
         <span className="row gap-2 wrap">
           <button className="btn primary" onClick={() => addRef.current?.click()}>Elegir archivo…</button>
-          {copia?.que !== QUE_INDICE && copia?.que !== QUE_ANTIGUOS && botonDeshacer}
+          {copia?.que !== QUE_INDICE && botonDeshacer}
           <input ref={addRef} type="file" accept="application/json,.json" hidden onChange={(e) => { if (e.target.files?.[0]) void elegirAdicion(e.target.files[0]); e.target.value = ''; }} />
         </span>
         {msgAnadir && <p className="small">{msgAnadir}</p>}

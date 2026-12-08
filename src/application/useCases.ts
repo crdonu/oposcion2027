@@ -152,9 +152,9 @@ const mapPagina = (d: AppData, id: string, fn: (p: PaginaNormativa) => PaginaNor
   normativa: d.normativa.map((p) => (p.id === id ? fn(p) : p)),
 });
 
-export function crearPagina(d: AppData, id: string = newId()): AppData {
+export function crearPagina(d: AppData, id: string = newId(), seccion?: 'consulta'): AppData {
   const orden = d.normativa.reduce((m, p) => Math.max(m, p.orden), 0) + 1;
-  const p: PaginaNormativa = { id, titulo: '', texto: '', enlaces: [], orden, creada: new Date().toISOString() };
+  const p: PaginaNormativa = { id, titulo: '', texto: '', enlaces: [], orden, creada: new Date().toISOString(), ...(seccion ? { seccion } : {}) };
   return { ...d, normativa: [...d.normativa, p] };
 }
 export function editarPagina(d: AppData, id: string, patch: Patch<PaginaNormativa>): AppData {
@@ -164,7 +164,9 @@ export function borrarPagina(d: AppData, id: string): AppData {
   return { ...d, normativa: d.normativa.filter((p) => p.id !== id) };
 }
 export function moverPagina(d: AppData, id: string, dir: -1 | 1): AppData {
-  const lista = [...d.normativa].sort((a, b) => a.orden - b.orden);
+  const seccion = d.normativa.find((p) => p.id === id)?.seccion;
+  // Se mueve solo entre las páginas de su misma sección (Normativa o Consulta).
+  const lista = d.normativa.filter((p) => p.seccion === seccion).sort((a, b) => a.orden - b.orden);
   const i = lista.findIndex((p) => p.id === id);
   const j = i + dir;
   if (i < 0 || j < 0 || j >= lista.length) return d;

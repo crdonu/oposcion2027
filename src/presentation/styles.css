@@ -588,8 +588,8 @@ textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; pad
 .consulta-item .consulta-link { flex: 1; min-width: 0; }
 .consulta-item .consulta-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .consulta-anadir { margin-top: 4px; }
-.consulta-form { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-.consulta-form input { min-height: 34px; border: 1px solid var(--border); border-radius: 6px; padding: 0 8px; background: var(--bg); font-size: 14px; }
+.libro-accesos .consulta-link.is-on span { text-decoration-color: var(--c-prog); }
+.libro-accesos .consulta-link span.is-empty { color: var(--faint); }
 
 .grid-paginas { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .card.card-pagina, .card.card-pagina.is-selected { padding: 0; gap: 0; overflow: hidden; justify-content: flex-start; align-items: stretch; min-height: 0; }
@@ -677,4 +677,3 @@ textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; pad
 .seccion-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
 .seccion-titulo { font-size: 18px; font-weight: 600; margin: 0; }
 .libro-accesos .seccion-titulo { margin-bottom: 8px; }
-.consulta-form input:focus { outline: none; border-color: var(--doing); }

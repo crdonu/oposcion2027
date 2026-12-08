@@ -89,7 +89,10 @@ export function contenidoDocumento(data: AppData, hoy: string, ahora: Date = new
     return `<h3>Requisitos de ${grupo} (${l.filter((r) => r.cumplido).length} de ${l.length} cumplidos)</h3><ul>${l.map((r) => `<li>${r.cumplido ? '[cumplido] ' : '[pendiente] '}${esc(r.texto)}</li>`).join('')}</ul>`;
   };
   const docs = [...data.documentos].sort((a, b) => a.orden - b.orden);
-  const paginas = [...data.normativa].sort((a, b) => a.orden - b.orden);
+  const todasPaginas = [...data.normativa].sort((a, b) => a.orden - b.orden);
+  const paginas = todasPaginas.filter((p) => !p.seccion);
+  const paginasConsulta = todasPaginas.filter((p) => p.seccion === 'consulta');
+  const paginaHtml = (p: (typeof todasPaginas)[number], h: string) => `<${h}>${esc(p.titulo || 'Sin título')}</${h}>${textoHtml(p.texto)}${enlacesHtml(p.enlaces)}`;
   const conv = [...data.convocatoria].sort((a, b) => a.orden - b.orden);
   const hora = ahora.toLocaleString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -104,12 +107,13 @@ ${conFecha.length ? `<h3>Pasos con fecha</h3><ul>${conFecha.map(filaPaso).join('
 ${fichasDe(data, 'apartado').map(fichaHtml).join('')}
 ${listaFichas(data, 'unidad', 'Unidades didácticas')}
 ${req('contenido')}${req('formato')}
+${paginasConsulta.length ? `<h3>Consulta</h3>${paginasConsulta.map((p) => paginaHtml(p, 'h4')).join('')}` : ''}
 <h3>Documentos de consulta</h3>
 ${docs.length ? `<ul>${docs.map((d) => `<li><a href="${esc(d.url)}">${esc(d.titulo)}</a>${d.explicacion ? ` — ${esc(d.explicacion)}` : ''} — ${esc(d.url)}</li>`).join('')}</ul>` : '<p>Ninguno.</p>'}
 ${listaFichas(data, 'tema', 'Temario')}
 ${listaFichas(data, 'caso', 'Casos prácticos')}
 <h2>Normativa</h2>
-${paginas.length ? paginas.map((p) => `<h3>${esc(p.titulo || 'Sin título')}</h3>${textoHtml(p.texto)}${enlacesHtml(p.enlaces)}`).join('') : '<p>Ninguna página.</p>'}
+${paginas.length ? paginas.map((p) => paginaHtml(p, 'h3')).join('') : '<p>Ninguna página.</p>'}
 <h2>Convocatoria</h2>
 ${conv.map((s) => `<h3>${esc(s.titulo)}</h3>${textoHtml(s.texto.replace(/^•\s*/gm, '- '))}`).join('')}
 </body></html>`;

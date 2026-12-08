@@ -5,7 +5,7 @@ import type { PaginaNormativa } from '../../domain/entities';
 import * as uc from '../../application/useCases';
 import { newId } from '../../application/ids';
 import { useStore } from '../state/AppStore';
-import { Icon } from '../components/Icons';
+import { Icon, type IconName } from '../components/Icons';
 import { PageHeader } from '../components/ui';
 import { EnlacesSection } from '../components/Enlaces';
 import { NotaRender } from '../components/notaFormat';
@@ -13,7 +13,10 @@ import { NotaRender } from '../components/notaFormat';
 const NotaEditor = lazy(() => import('../components/NotaEditor'));
 const COLOR = 'var(--c-norm)';
 
-function PaginaPanel({ pagina, editarAlAbrir, onClose }: { pagina: PaginaNormativa; editarAlAbrir: boolean; onClose: () => void }) {
+/** Página que se lee y se edita en un panel a la derecha. Se usa en Normativa y en «Consulta» de Programación. */
+export function PaginaPanel({ pagina, editarAlAbrir, onClose, color = COLOR, icono = 'normativa' }: {
+  pagina: PaginaNormativa; editarAlAbrir: boolean; onClose: () => void; color?: string; icono?: IconName;
+}) {
   const { run } = useStore();
   const [full, setFull] = useState(false);
   const [borrador, setBorrador] = useState<{ titulo: string; texto: string } | null>(
@@ -34,9 +37,9 @@ function PaginaPanel({ pagina, editarAlAbrir, onClose }: { pagina: PaginaNormati
   };
 
   return (
-    <aside className={`ficha ${full ? 'is-full' : ''}`} aria-label={pagina.titulo || 'Página de normativa'}>
+    <aside className={`ficha ${full ? 'is-full' : ''}`} aria-label={pagina.titulo || 'Página'}>
       <div className="ficha-top">
-        <span className="ficha-kicker" style={{ color: COLOR }}><Icon name="normativa" size={18} color={COLOR} /></span>
+        <span className="ficha-kicker" style={{ color }}><Icon name={icono} size={18} color={color} /></span>
         <span className="row gap-2">
           <button className="icon-btn" aria-label="Mover antes" title="Mover antes" onClick={() => run((d) => uc.moverPagina(d, id, -1))}><Icon name="up" /></button>
           <button className="icon-btn" aria-label="Mover después" title="Mover después" onClick={() => run((d) => uc.moverPagina(d, id, 1))}><Icon name="down" /></button>
@@ -87,7 +90,7 @@ export function NormativaPage() {
   const { data, run } = useStore();
   const [selected, setSelected] = useState<string | null>(null);
   const [recienCreada, setRecienCreada] = useState<string | null>(null);
-  const paginas = [...data.normativa].sort((a, b) => a.orden - b.orden);
+  const paginas = data.normativa.filter((p) => !p.seccion).sort((a, b) => a.orden - b.orden);
   const pagina = paginas.find((p) => p.id === selected);
 
   const crear = () => {

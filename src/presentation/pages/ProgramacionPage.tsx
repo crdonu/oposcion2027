@@ -9,6 +9,7 @@ import { useFichaSeleccionada } from '../state/useFichaSeleccionada';
 import { ApartadosIndice } from '../components/ApartadosIndice';
 import { FichaGrid } from '../components/FichaGrid';
 import { FichaPanel } from '../components/FichaPanel';
+import { PaginaPanel } from './NormativaPage';
 import { Icon } from '../components/Icons';
 import { MenuMas } from '../components/Menu';
 import { PageHeader, ProgressSummary } from '../components/ui';
@@ -29,27 +30,22 @@ function rutaInterna(url: string): string | null {
   return null;
 }
 
-/** Lista de «Consulta»: Requisitos y Documentos, fijos, y los enlaces que se van añadiendo. */
-function Consulta() {
+/** «Consulta»: Requisitos y Documentos, fijos, y las páginas propias (texto libre y enlaces) que se van añadiendo. */
+function Consulta({ abierta, onAbrir, onNueva }: { abierta?: string; onAbrir: (id: string) => void; onNueva: () => void }) {
   const { data, run } = useStore();
-  const [abierto, setAbierto] = useState(false);
-  const [form, setForm] = useState({ titulo: '', url: '' });
   const enlaces = data.consulta ?? [];
-
-  const cerrar = () => { setAbierto(false); setForm({ titulo: '', url: '' }); };
-  const anadir = () => {
-    let url = form.url.trim();
-    if (!url) return;
-    if (!url.startsWith('#/') && !/^https?:\/\//i.test(url)) url = `https://${url}`;
-    run((d) => uc.anadirConsulta(d, form.titulo.trim() || url, url));
-    cerrar();
-  };
+  const paginas = data.normativa.filter((p) => p.seccion === 'consulta').sort((a, b) => a.orden - b.orden);
 
   return (
     <aside className="libro-accesos" aria-label="Consulta">
       <h2 className="seccion-titulo">Consulta</h2>
       <Link className="consulta-link" to="/programacion/requisitos"><Icon name="lista" size={18} /><span>Requisitos</span></Link>
       <Link className="consulta-link" to="/programacion/documentos"><Icon name="libros" size={18} /><span>Documentos</span></Link>
+      {paginas.map((p) => (
+        <button key={p.id} type="button" className={`consulta-link ${p.id === abierta ? 'is-on' : ''}`} onClick={() => onAbrir(p.id)}>
+          <Icon name="texto" size={18} /><span className={p.titulo ? '' : 'is-empty'}>{p.titulo || 'Sin título'}</span>
+        </button>
+      ))}
       {enlaces.map((e, i) => {
         const ruta = rutaInterna(e.url);
         return (
@@ -65,20 +61,7 @@ function Consulta() {
           </div>
         );
       })}
-      {!abierto ? (
-        <button type="button" className="link-btn consulta-anadir" onClick={() => setAbierto(true)}>+ Añadir</button>
-      ) : (
-        <form className="consulta-form" onSubmit={(ev) => { ev.preventDefault(); anadir(); }}>
-          <input value={form.titulo} placeholder="Nombre" aria-label="Nombre" autoFocus
-            onChange={(ev) => setForm((s) => ({ ...s, titulo: ev.target.value }))} />
-          <input value={form.url} placeholder="Pega el enlace" aria-label="Enlace"
-            onChange={(ev) => setForm((s) => ({ ...s, url: ev.target.value }))} />
-          <span className="row gap-2">
-            <button className="btn small-btn" type="submit">Añadir</button>
-            <button className="link-btn" type="button" onClick={cerrar}>Cancelar</button>
-          </span>
-        </form>
-      )}
+      <button type="button" className="link-btn consulta-anadir" onClick={onNueva}>+ Añadir página</button>
     </aside>
   );
 }
@@ -91,6 +74,18 @@ export function ProgramacionPage() {
   const apartados = fichasDe(data, 'apartado');
   const unidades = fichasDe(data, 'unidad');
   const ficha = data.fichas.find((f) => f.id === selected);
+  // Página de «Consulta» abierta (solo se ve un panel a la vez: o la ficha o la página).
+  const [paginaId, setPaginaId] = useState<string | null>(null);
+  const [recienCreada, setRecienCreada] = useState<string | null>(null);
+  const pagina = !ficha ? data.normativa.find((p) => p.id === paginaId && p.seccion === 'consulta') : undefined;
+  const abrirPagina = (id: string) => { setSelected(null); setPaginaId(id); };
+  const seleccionar = (id: string) => { setPaginaId(null); setSelected(id); };
+  const nuevaPagina = () => {
+    const id = newId();
+    run((d) => uc.crearPagina(d, id, 'consulta'));
+    setRecienCreada(id);
+    abrirPagina(id);
+  };
 
   const crear = (kind: FichaKind) => {
     const id = newId();
@@ -110,7 +105,7 @@ export function ProgramacionPage() {
   );
 
   return (
-    <div className={`with-panel ${ficha ? 'has-panel' : ''}`}>
+    <div className={`with-panel ${ficha || pagina ? 'has-panel' : ''}`}>
       <div className="page libro">
         <PageHeader icon="programacion" color={COLOR} title="Programación" />
         <div className="libro-columnas">
@@ -121,18 +116,20 @@ export function ProgramacionPage() {
                 <button key={v} className={`pill ${filtro === v ? 'is-on' : ''}`} onClick={() => setFiltro(v)}>{l}</button>
               ))}
             </div>
-            <ApartadosIndice apartados={filtrar(apartados)} selectedId={selected ?? undefined} onSelect={setSelected}
+            <ApartadosIndice apartados={filtrar(apartados)} selectedId={selected ?? undefined} onSelect={seleccionar}
               onNuevo={() => crear('apartado')} />
             {seccion('Unidades didácticas', 'unidad', unidades, ['Terminadas', 'En curso', 'Sin empezar'], 'Nueva unidad')}
-            <FichaGrid fichas={filtrar(unidades)} color={COLOR} selectedId={selected ?? undefined} onSelect={setSelected}
+            <FichaGrid fichas={filtrar(unidades)} color={COLOR} selectedId={selected ?? undefined} onSelect={seleccionar}
               galeria nuevo={{ texto: 'Nueva unidad', onClick: () => crear('unidad') }} />
           </div>
 
           {/* Consulta: lo que se quiere tener a mano mientras se escribe la programación */}
-          <Consulta />
+          <Consulta abierta={pagina?.id} onAbrir={abrirPagina} onNueva={nuevaPagina} />
         </div>
       </div>
       {ficha && <FichaPanel key={ficha.id} ficha={ficha} color={COLOR} onClose={() => setSelected(null)} />}
+      {pagina && <PaginaPanel key={pagina.id} pagina={pagina} editarAlAbrir={pagina.id === recienCreada} color={COLOR} icono="texto"
+        onClose={() => { setPaginaId(null); setRecienCreada(null); }} />}
     </div>
   );
 }

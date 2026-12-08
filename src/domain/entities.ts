@@ -148,6 +148,8 @@ export interface PaginaNormativa {
   enlaces: Enlace[];
   orden: number;
   creada: string; // ISO datetime
+  /** 'consulta': la página está en «Consulta» (Programación) y no en Normativa. */
+  seccion?: 'consulta';
 }
 
 /** Documento que se consulta para hacer la programación (instrucciones, orientaciones…). */

@@ -29,4 +29,4 @@ export const SESSION_KEY = 'oposicion-app:session';
  * Id de cliente OAuth (Google Auth Platform → Clientes → Aplicación web) para guardar la copia
  * del contenido en Drive. No es secreto. Vacío: la copia en Drive está desactivada.
  */
-export const GOOGLE_CLIENT_ID = '';
+export const GOOGLE_CLIENT_ID = '29155558616-kl38el0j24k4ffhk5q14hqr5uji850a8.apps.googleusercontent.com';

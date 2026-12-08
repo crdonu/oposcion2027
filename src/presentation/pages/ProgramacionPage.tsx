@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { FichaKind } from '../../domain/entities';
+import type { Estado, FichaKind } from '../../domain/entities';
 import { fichasDe, progresoFichas } from '../../domain/rules';
 import * as uc from '../../application/useCases';
 import { newId } from '../../application/ids';
@@ -11,9 +11,12 @@ import { FichaGrid } from '../components/FichaGrid';
 import { FichaPanel } from '../components/FichaPanel';
 import { Icon } from '../components/Icons';
 import { MenuMas } from '../components/Menu';
-import { PageHeader, ProgressBar } from '../components/ui';
+import { PageHeader, ProgressSummary } from '../components/ui';
 
 const COLOR = 'var(--c-prog)';
+
+type Filtro = 'todos' | Estado;
+const FILTROS: Array<[Filtro, string]> = [['todos', 'Todos'], ['sin_empezar', 'Sin empezar'], ['en_curso', 'En curso'], ['terminado', 'Terminados']];
 
 /** Si el enlace es de esta misma app («…/oposcion2027/#/normativa» o «#/normativa»), la ruta interna; si no, null. */
 function rutaInterna(url: string): string | null {
@@ -44,7 +47,7 @@ function Consulta() {
 
   return (
     <aside className="libro-accesos" aria-label="Consulta">
-      <h2 className="libro-banda">Consulta</h2>
+      <h2 className="seccion-titulo">Consulta</h2>
       <Link className="consulta-link" to="/programacion/requisitos"><Icon name="lista" size={18} /><span>Requisitos</span></Link>
       <Link className="consulta-link" to="/programacion/documentos"><Icon name="libros" size={18} /><span>Documentos</span></Link>
       {enlaces.map((e, i) => {
@@ -83,6 +86,8 @@ function Consulta() {
 export function ProgramacionPage() {
   const { data, run } = useStore();
   const [selected, setSelected] = useFichaSeleccionada();
+  const [filtro, setFiltro] = useState<Filtro>('todos');
+  const filtrar = <T extends { estado: Estado }>(l: T[]) => (filtro === 'todos' ? l : l.filter((f) => f.estado === filtro));
   const apartados = fichasDe(data, 'apartado');
   const unidades = fichasDe(data, 'unidad');
   const ficha = data.fichas.find((f) => f.id === selected);
@@ -90,24 +95,19 @@ export function ProgramacionPage() {
   const crear = (kind: FichaKind) => {
     const id = newId();
     run((d) => uc.crearFicha(d, kind, id).data);
+    setFiltro('todos');
     setSelected(id);
   };
 
-  const seccion = (label: string, kind: FichaKind, lista: typeof apartados, plural: [string, string, string]) => {
-    const p = progresoFichas(lista);
-    return (
-      <>
-        <h2 className="libro-banda" id={kind === 'unidad' ? 'unidades' : undefined}>{label}</h2>
-        <div className="libro-barra">
-          <span className="libro-progreso">
-            <ProgressBar value={p.terminado} secondary={p.en_curso} total={p.total} height={8} />
-            <span className="libro-vista">{p.terminado} {plural[0]} · {p.en_curso} {plural[1]} · {p.sin_empezar} {plural[2]}</span>
-          </span>
-          <button className="btn primary small-btn" onClick={() => crear(kind)}>Nuevo</button>
-        </div>
-      </>
-    );
-  };
+  const seccion = (label: string, kind: FichaKind, lista: typeof apartados, plural: [string, string, string], nuevo: string) => (
+    <>
+      <div className="seccion-cabecera" id={kind === 'unidad' ? 'unidades' : undefined}>
+        <h2 className="seccion-titulo">{label}</h2>
+        <button className="btn primary" onClick={() => crear(kind)}><Icon name="plus" size={16} strokeWidth={2.2} />{nuevo}</button>
+      </div>
+      <ProgressSummary p={progresoFichas(lista)} labels={plural} />
+    </>
+  );
 
   return (
     <div className={`with-panel ${ficha ? 'has-panel' : ''}`}>
@@ -115,11 +115,16 @@ export function ProgramacionPage() {
         <PageHeader icon="programacion" color={COLOR} title="Programación" />
         <div className="libro-columnas">
           <div className="libro-principal">
-            {seccion('Apartados del documento', 'apartado', apartados, ['terminados', 'en curso', 'sin empezar'])}
-            <ApartadosIndice apartados={apartados} selectedId={selected ?? undefined} onSelect={setSelected}
+            {seccion('Apartados del documento', 'apartado', apartados, ['Terminados', 'En curso', 'Sin empezar'], 'Nuevo apartado')}
+            <div className="pills">
+              {FILTROS.map(([v, l]) => (
+                <button key={v} className={`pill ${filtro === v ? 'is-on' : ''}`} onClick={() => setFiltro(v)}>{l}</button>
+              ))}
+            </div>
+            <ApartadosIndice apartados={filtrar(apartados)} selectedId={selected ?? undefined} onSelect={setSelected}
               onNuevo={() => crear('apartado')} />
-            {seccion('Unidades didácticas', 'unidad', unidades, ['terminadas', 'en curso', 'sin empezar'])}
-            <FichaGrid fichas={unidades} color={COLOR} selectedId={selected ?? undefined} onSelect={setSelected}
+            {seccion('Unidades didácticas', 'unidad', unidades, ['Terminadas', 'En curso', 'Sin empezar'], 'Nueva unidad')}
+            <FichaGrid fichas={filtrar(unidades)} color={COLOR} selectedId={selected ?? undefined} onSelect={setSelected}
               galeria nuevo={{ texto: 'Nueva unidad', onClick: () => crear('unidad') }} />
           </div>
 

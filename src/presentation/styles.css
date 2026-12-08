@@ -672,3 +672,9 @@ textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; pad
 @media (hover: none) { .ficha-pagina .paso > .icon-btn { opacity: 1; } }
 .ficha-pagina .enlaces-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; align-items: stretch; }
 .ficha-pagina .enlaces-lista > .enlace-anadir { grid-column: 1 / -1; }
+
+/* Títulos de sección sencillos (Programación, como Temario y Casos) */
+.seccion-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.seccion-titulo { font-size: 18px; font-weight: 600; margin: 0; }
+.libro-accesos .seccion-titulo { margin-bottom: 8px; }
+.consulta-form input:focus { outline: none; border-color: var(--doing); }

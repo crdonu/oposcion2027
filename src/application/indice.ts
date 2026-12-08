@@ -78,6 +78,35 @@ export function nuevoApartado(codigo: string, titulo: string, numero: number, or
   };
 }
 
+/** Un paso «antiguo» es el que no dice quién lo pide: los de la hoja de correcciones lo dicen todos. */
+const esPasoAntiguo = (p: { origenes?: unknown[] }) => !p.origenes?.length;
+
+/**
+ * Borra los pasos antiguos de los apartados y deja solo los de la hoja de correcciones.
+ * No toca notas, enlaces, tareas ni los pasos de temas, casos y unidades.
+ * Herramienta de un solo uso: se quitará de Ajustes cuando ya no haga falta.
+ */
+export function quitarPasosAntiguos(d: AppData): { data: AppData; plan: PlanConversion } {
+  const lineas: LineaConversion[] = [];
+  let conNotas = 0;
+  let total = 0;
+  for (const f of fichasDe(d, 'apartado')) {
+    const viejos = f.pasos.filter(esPasoAntiguo);
+    if (!viejos.length) continue;
+    total += viejos.length;
+    conNotas += viejos.filter((p) => p.notas?.trim() || p.cita?.trim()).length;
+    const quedan = f.pasos.length - viejos.length;
+    lineas.push({
+      donde: nombreFicha(f),
+      que: `Se ${viejos.length === 1 ? 'borra 1 paso' : `borran ${viejos.length} pasos`} (${quedan === 1 ? 'queda 1' : `quedan ${quedan}`}):\n`
+        + viejos.map((p) => `• ${p.texto}`).join('\n'),
+    });
+  }
+  const avisos = conNotas ? [`${conNotas === 1 ? '1 de estos pasos tiene' : `${conNotas} de estos pasos tienen`} notas escritas: se borran con el paso.`] : [];
+  const fichas = d.fichas.map((f) => (f.kind === 'apartado' && f.pasos.some(esPasoAntiguo) ? { ...f, pasos: f.pasos.filter((p) => !esPasoAntiguo(p)) } : f));
+  return { data: { ...d, fichas }, plan: { lineas, avisos, cambios: total } };
+}
+
 export interface LineaConversion { donde: string; que: string }
 export interface PlanConversion { lineas: LineaConversion[]; avisos: string[]; cambios: number }
 

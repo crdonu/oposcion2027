@@ -562,3 +562,105 @@ textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; pad
 .card.is-dragging { opacity: 0.4; }
 .card.drop-antes { box-shadow: -7px 0 0 -4px var(--done); }
 .card.drop-despues { box-shadow: 7px 0 0 -4px var(--done); }
+
+/* ---------- Estilo «libro» (Programación), copiado del dibujo: letra con serifa, títulos en cursiva
+   sobre franja gris y galería de páginas con portada ---------- */
+/* Colores: los grises de la app (los del menú lateral), en claro y en oscuro */
+:root { --banda: var(--sidebar); --banda-ink: var(--text); --portada: var(--sidebar); --portada-ink: var(--text); }
+
+.libro-columnas { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 32px; align-items: start; }
+.libro-principal { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.libro-banda { background: var(--banda); color: var(--banda-ink); border-radius: 6px; padding: 4px 12px; font-size: 24px; font-weight: 400; font-style: italic; }
+.libro-principal .libro-banda:not(:first-child) { margin-top: 28px; }
+.libro-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.libro-progreso { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.libro-vista { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+.libro-accesos { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 2px; }
+.libro-accesos .libro-banda { margin-bottom: 8px; }
+.libro-accesos a, .libro-accesos button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 0; border: none; background: none; cursor: pointer; text-align: left; text-decoration: none; color: var(--text); font: inherit; font-size: 15px; text-transform: uppercase; letter-spacing: 0.02em; }
+.libro-accesos a span, .libro-accesos button span { text-decoration: underline; text-decoration-color: var(--border); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.libro-accesos a:hover span, .libro-accesos button:hover span { text-decoration-color: var(--faint); }
+.libro-accesos svg { flex-shrink: 0; color: var(--muted); }
+
+.grid-paginas { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.card.card-pagina, .card.card-pagina.is-selected { padding: 0; gap: 0; overflow: hidden; justify-content: flex-start; align-items: stretch; min-height: 0; }
+.card.card-pagina.is-selected { background: var(--bg); }
+.pagina-portada { display: flex; align-items: flex-end; height: 56px; padding: 6px 14px; background: var(--portada); color: var(--portada-ink); font-size: 20px; font-style: italic; }
+.tarjeta-titulo { display: flex; gap: 8px; align-items: flex-start; }
+.tarjeta-titulo svg { flex-shrink: 0; margin-top: 2px; color: var(--faint); }
+.card-pagina .card-title { font-size: 16px; font-weight: 400; line-height: 1.35; }
+.pagina-cuerpo { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; padding: 12px 14px 14px; }
+.card.card-nueva { flex-direction: row; justify-content: center; align-items: center; align-self: start; gap: 6px; min-height: 52px; color: var(--faint); font-size: 16px; }
+.card.card-nueva:hover { color: var(--text); }
+
+.page .chip { border-radius: 4px; padding: 1px 8px; font-size: 14px; font-weight: 400; }
+.page .pendientes { background: var(--border-soft); color: var(--muted); border-radius: 4px; padding: 1px 8px; font-size: 14px; font-weight: 400; }
+.page .pendientes.is-zero { background: var(--border-soft); color: var(--faint); }
+
+.has-panel .libro-columnas { grid-template-columns: minmax(0, 1fr); }
+.has-panel .libro-accesos { position: static; order: -1; }
+@media (max-width: 1100px) {
+  .libro-columnas { grid-template-columns: minmax(0, 1fr); }
+  .libro-accesos { position: static; order: -1; }
+}
+@media (max-width: 760px) {
+  .grid-paginas { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .pagina-portada { height: 48px; font-size: 18px; }
+}
+
+/* ---------- Toda la app con el estilo de Programación: los títulos con serifa (los de sección, en cursiva
+   sobre franja gris); el resto del texto, con la letra de siempre. ---------- */
+.libro-banda, .settings-block h2, .docs-block h2, .req-group h2, .conv-card h2, .pagina-portada {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.settings-block h2, .docs-block h2, .req-group h2 {
+  background: var(--banda); color: var(--banda-ink); border-radius: 6px; padding: 4px 12px;
+  font-size: 24px; font-weight: 400; font-style: italic;
+}
+.req-group h2 { flex: 0 0 auto; }
+.conv-card h2 { font-size: 20px; font-weight: 400; font-style: italic; }
+
+/* ---------- Ficha como una página: portada de color suave, recuadro con la portada de la tarjeta y resumen ---------- */
+.ficha-pagina { --ficha-tinte: color-mix(in srgb, var(--ficha-color, var(--muted)) 13%, var(--bg)); }
+.ficha-pagina .ficha-top.is-portada { background: var(--ficha-tinte); padding: 12px 16px 6px 28px; }
+.ficha-ruta { font-size: 13px; color: color-mix(in srgb, var(--ficha-color, var(--muted)) 70%, var(--text)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ficha-portada { position: relative; flex-shrink: 0; height: 52px; margin-bottom: 36px; background: var(--ficha-tinte); }
+.ficha.is-full .ficha-portada { height: 110px; }
+.ficha-icono {
+  position: absolute; left: 28px; bottom: -30px; display: flex; align-items: center; gap: 8px;
+  min-width: 60px; height: 60px; padding: 0 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+  font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 26px; color: var(--text); cursor: text;
+}
+.ficha.is-full .ficha-icono { left: max(28px, calc((100% - 760px) / 2 + 28px)); }
+.ficha-icono:focus-within { border-color: var(--doing); }
+.ficha-icono input { field-sizing: content; min-width: 1ch; max-width: 280px; padding: 0; border: none; background: transparent; outline: none; font: inherit; color: inherit; text-align: center; }
+.ficha-icono input::placeholder { color: var(--faint); }
+.ficha-icono input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+.ficha-icono input::-webkit-inner-spin-button, .ficha-icono input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ficha-pagina .ficha-title { font-size: 26px; }
+.ficha-resumen { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--border-soft); border-radius: 10px; }
+.anillo { flex: none; }
+.anillo text { font-size: 11px; fill: var(--text); }
+.ficha-resumen-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.ficha-pagina .ficha-section h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text); text-transform: none; letter-spacing: 0; }
+.ficha-pagina .ficha-section h3 svg { color: var(--muted); }
+.ficha-cuenta { font-size: 13px; font-weight: 400; color: var(--faint); }
+.ficha-pagina .enlace { border: 1px solid var(--border-soft); border-radius: 10px; padding: 6px 6px 6px 12px; }
+.ficha-pagina .enlace a { display: flex; flex-direction: column; min-width: 0; text-decoration: none; }
+.enlace-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.enlace-web { display: none; }
+.ficha-pagina .enlace-web { display: block; font-size: 12px; color: var(--faint); }
+.ficha-pagina .nota { background: color-mix(in srgb, #eab308 11%, var(--bg)); border: none; border-radius: 10px; }
+.ficha-pie { padding-top: 14px; border-top: 1px solid var(--border-soft); }
+
+/* Ficha como una página: pasos limpios (casilla redonda, botones al pasar el ratón) y enlaces en tarjetas; «+ Añadir…» igual en las tres secciones. */
+.enlaces-lista { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.enlaces-lista > .enlace { align-self: stretch; }
+.ficha-pagina .ficha-title { font-weight: 600; }
+.ficha-pagina .check-box { border-radius: 50%; }
+.ficha-pagina .paso > .icon-btn { opacity: 0; transition: opacity 0.12s ease; }
+.ficha-pagina .paso:hover > .icon-btn, .ficha-pagina .paso:focus-within > .icon-btn, .ficha-pagina .paso-item.is-open .paso > .icon-btn { opacity: 1; }
+@media (hover: none) { .ficha-pagina .paso > .icon-btn { opacity: 1; } }
+.ficha-pagina .enlaces-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; align-items: stretch; }
+.ficha-pagina .enlaces-lista > .enlace-anadir { grid-column: 1 / -1; }

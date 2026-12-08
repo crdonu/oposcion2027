@@ -41,7 +41,8 @@ export function FichasPage({ kind, title, icon, color, nuevo }: { kind: FichaKin
             <button key={v} className={`pill ${filtro === v ? 'is-on' : ''}`} onClick={() => setFiltro(v)}>{l}</button>
           ))}
         </div>
-        <FichaGrid fichas={visibles} color={color} selectedId={selected ?? undefined} onSelect={setSelected} />
+        <FichaGrid fichas={visibles} color={color} selectedId={selected ?? undefined} onSelect={setSelected}
+          galeria nuevo={{ texto: nuevo, onClick: crear }} />
       </div>
       {ficha && <FichaPanel key={ficha.id} ficha={ficha} color={color} onClose={() => setSelected(null)} />}
     </div>

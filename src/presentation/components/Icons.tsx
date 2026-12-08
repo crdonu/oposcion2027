@@ -23,7 +23,9 @@ const PATHS = {
   menu: 'M4 6h16M4 12h16M4 18h16',
   edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
-  texto: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
+  texto: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
+  lista: 'M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9',
+  libros: 'M4 4h4v16H4zM9 4h4v16H9zM14 5l3.5-1 3 15.5-3.5 1z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

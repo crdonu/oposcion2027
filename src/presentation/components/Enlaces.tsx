@@ -51,8 +51,14 @@ function Esquema({ e, onToggle, onBorrar }: { e: Enlace; onToggle: () => void; o
   );
 }
 
-export function EnlacesSection({ enlaces, onAdd, onToggle, onRemove }: {
+/** Nombre de la web de un enlace («boe.es», «drive.google.com»). */
+function web(url: string): string {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+
+export function EnlacesSection({ enlaces, onAdd, onToggle, onRemove, conIcono = false }: {
   enlaces: Enlace[];
+  conIcono?: boolean;
   onAdd: (titulo: string, url: string, mostrar: boolean) => void;
   onToggle: (id: string, mostrar: boolean) => void;
   onRemove: (id: string) => void;
@@ -83,20 +89,21 @@ export function EnlacesSection({ enlaces, onAdd, onToggle, onRemove }: {
         </section>
       )}
       <section className="ficha-section">
-        <h3>Enlaces</h3>
+        <h3>{conIcono && <Icon name="link" size={17} />}Enlaces</h3>
+        <div className="enlaces-lista">
         {normales.map((e) => (
           <div key={e.id} className="enlace">
             <Icon name="link" size={16} color="var(--muted)" />
-            <a href={e.url} target="_blank" rel="noreferrer">{e.titulo}</a>
+            <a href={e.url} target="_blank" rel="noreferrer"><span className="enlace-nombre">{e.titulo}</span><span className="enlace-web">{web(e.url)}</span></a>
             <MenuMas label={`Opciones de ${e.titulo}`} opciones={[
               { label: 'Mostrar aquí', onClick: () => onToggle(e.id, true) },
               { label: 'Quitar', onClick: () => onRemove(e.id), danger: true },
             ]} />
           </div>
         ))}
-        {!abierto ? (
-          <button type="button" className="link-btn" onClick={() => setAbierto(true)}>+ Añadir enlace</button>
-        ) : (
+        {!abierto && <button type="button" className="link-btn enlace-anadir" onClick={() => setAbierto(true)}>+ Añadir enlace</button>}
+        </div>
+        {abierto && (
         <form className="enlace-form" onSubmit={(ev) => { ev.preventDefault(); add(); }}>
           <input value={form.titulo} placeholder="Nombre" aria-label="Nombre del enlace" autoFocus
             onChange={(ev) => setForm((s) => ({ ...s, titulo: ev.target.value }))} />

@@ -73,6 +73,17 @@ export function moverFicha(d: AppData, id: string, dir: -1 | 1): AppData {
   };
 }
 
+/** Lleva una ficha justo antes (o después) de otra del mismo tipo, como al soltarla al arrastrar. Las demás no cambian de orden entre sí. */
+export function moverFichaJuntoA(d: AppData, id: string, destinoId: string, despues: boolean): AppData {
+  const f = d.fichas.find((x) => x.id === id);
+  const destino = d.fichas.find((x) => x.id === destinoId);
+  if (!f || !destino || f.kind !== destino.kind || f.id === destino.id) return d;
+  const otras = d.fichas.filter((x) => x.kind === f.kind && x.id !== id).sort((a, b) => a.orden - b.orden);
+  const i = otras.findIndex((x) => x.id === destinoId) + (despues ? 1 : 0);
+  const orden = new Map([...otras.slice(0, i), f, ...otras.slice(i)].map((x, k) => [x.id, k + 1]));
+  return { ...d, fichas: d.fichas.map((x) => (orden.has(x.id) ? { ...x, orden: orden.get(x.id)! } : x)) };
+}
+
 // Pasos
 const OPCIONALES_PASO = ['estado', 'origenes', 'referencia', 'cita', 'notas', 'fecha', 'porComprobar'] as const;
 

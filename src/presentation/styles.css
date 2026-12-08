@@ -528,18 +528,6 @@ textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; pad
 .ficha-aviso .link-btn { color: inherit; font-weight: 600; }
 .codigo-input { width: 220px; max-width: 100%; }
 
-/* ---------- Índice de la programación ---------- */
-.indice { display: flex; flex-direction: column; gap: 14px; }
-.indice-grupo { display: flex; flex-direction: column; gap: 8px; }
-.indice-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: none; border-bottom: 1px solid var(--border); background: none; padding: 8px 6px; text-align: left; cursor: pointer; border-radius: 6px 6px 0 0; }
-.indice-cabeza:hover { background: var(--bg-soft); }
-.indice-cabeza.is-selected { background: var(--done-soft); }
-.indice-cabeza-texto { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.indice-codigo { font-size: 15px; font-weight: 700; }
-.indice-titulo { font-size: 15px; font-weight: 600; }
-.indice-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.indice-items { padding-left: 16px; }
-.card-sub { background: var(--bg-soft); box-shadow: inset 3px 0 0 var(--s-prog); }
 .card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .pendientes { font-size: 12px; font-weight: 600; color: var(--i-prog); white-space: nowrap; }
 .pendientes.is-zero { color: var(--faint); font-weight: 500; }
@@ -553,15 +541,24 @@ textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; pad
 @media (max-width: 760px) {
   .paso-body { grid-template-columns: 1fr; gap: 4px; padding: 4px 8px 12px 12px; }
   .paso-body > .muted { padding-top: 6px; }
-  .indice-items { padding-left: 0; }
-  .indice-cabeza { flex-wrap: wrap; }
   .codigo-input { width: 100%; }
 }
-/* Un apartado con subapartados empieza fila y los suyos van a su lado. */
-.indice-items .card-fila { grid-column-start: 1; }
 .paso-texto { display: block; overflow: hidden; line-height: 1.35; font-family: inherit; color: inherit; }
 .overdue-row .link-btn.tipo-programacion { color: var(--c-prog); text-align: left; }
 @media (max-width: 760px) {
   .paso > .icon-btn.subtle { width: 32px; height: 40px; }
   .paso-main .inline-input { flex-basis: 100%; }
 }
+/* Origen elegido: con el color de su etiqueta */
+.origen-btn.is-on.tag-preparador { background: var(--s-tema); color: var(--i-tema); }
+.origen-btn.is-on.tag-orientaciones { background: var(--done-soft); color: var(--done-ink); }
+.origen-btn.is-on.tag-convocatoria { background: var(--s-caso); color: var(--i-caso); }
+.origen-btn.is-on.tag-criterios { background: var(--s-imp); color: var(--i-imp); }
+.origen-btn.is-on.tag-normativa { background: var(--s-norm); color: var(--i-norm); }
+.origen-btn.is-on.tag-otras { background: var(--s-otro); color: var(--i-otro); box-shadow: inset 0 0 0 1px var(--border); }
+
+/* Arrastrar tarjetas: la que se mueve se aclara y una línea azul marca dónde caerá */
+.card[draggable='true'] { cursor: grab; }
+.card.is-dragging { opacity: 0.4; }
+.card.drop-antes { box-shadow: -7px 0 0 -4px var(--done); }
+.card.drop-despues { box-shadow: 7px 0 0 -4px var(--done); }

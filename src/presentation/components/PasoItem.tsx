@@ -1,6 +1,6 @@
 // Un paso de una ficha: cerrado ocupa una línea; abierto enseña todos sus campos.
 // Se usa en la ficha (Programación, Temario…) y en el diálogo de Planificación.
-import { lazy, Suspense, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { ESTADOS, ESTADO_PASO_LABEL, ORIGENES, ORIGEN_LABEL, type Estado, type OrigenPaso, type Paso } from '../../domain/entities';
 import { estadoPaso } from '../../domain/rules';
 import { shortDate, today } from '../../domain/dates';
@@ -55,12 +55,22 @@ export function PasoEtiquetas({ paso }: { paso: Paso }) {
 /** Texto del paso: una línea que se parte si no cabe (en el móvil se lee entero). */
 function TextoPaso({ value, hecho, onChange }: { value: string; hecho: boolean; onChange: (texto: string) => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
+  const ajustar = () => {
     const el = ref.current;
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
-  });
+  };
+  useLayoutEffect(ajustar);
+  // Si cambia el ancho (ventana, panel a pantalla completa), vuelve a medir la altura.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let ancho = el.clientWidth;
+    const ro = new ResizeObserver(() => { if (el.clientWidth !== ancho) { ancho = el.clientWidth; ajustar(); } });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
     <textarea ref={ref} rows={1} className={`inline-input paso-texto ${hecho ? 'is-done' : ''}`} value={value} aria-label="Paso"
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}

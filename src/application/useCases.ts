@@ -1,8 +1,9 @@
 // Casos de uso: transformaciones puras de AppData. No saben nada de React ni del almacenamiento.
 import type {
-  AppData, Ajustes, DocumentoConsulta, Enlace, Estado, Ficha, FichaKind, Nota, PaginaNormativa, Paso, Requisito, RequisitoGrupo,
-  SeccionConvocatoria, Tarea,
+  AppData, Ajustes, CamposPaso, DocumentoConsulta, Enlace, Estado, Ficha, FichaKind, Nota, PaginaNormativa, Paso, Requisito,
+  RequisitoGrupo, SeccionConvocatoria, Tarea,
 } from '../domain/entities';
+import { compararCodigos } from '../domain/rules';
 import { newId } from './ids';
 
 type Patch<T> = Partial<Omit<T, 'id'>>;
@@ -20,6 +21,25 @@ export function crearFicha(d: AppData, kind: FichaKind, id: string = newId()): {
   const orden = delKind.reduce((m, f) => Math.max(m, f.orden), 0) + 1;
   const ficha: Ficha = { id, kind, numero, titulo: '', estado: 'sin_empezar', orden, pasos: [], enlaces: [], notas: [] };
   return { data: { ...d, fichas: [...d.fichas, ficha] }, id: ficha.id };
+}
+
+/**
+ * Crea un apartado con código en su sitio del índice: detrás del apartado con el código anterior más cercano.
+ * Si no hay ninguno anterior, va al principio de los apartados con código (o al final si no hay ninguno con código).
+ */
+export function insertarApartado(d: AppData, codigo: string, titulo: string, id: string = newId()): { data: AppData; id: string } {
+  const apartados = d.fichas.filter((f) => f.kind === 'apartado').sort((a, b) => a.orden - b.orden);
+  const conCodigo = apartados.filter((f) => f.codigo?.trim());
+  const anteriores = conCodigo.filter((f) => compararCodigos(f.codigo!, codigo) < 0);
+  const prev = anteriores.reduce<Ficha | undefined>((m, f) => (!m || compararCodigos(f.codigo!, m.codigo!) >= 0 ? f : m), undefined);
+  let orden: number;
+  if (prev) orden = prev.orden + 1;
+  else if (conCodigo.length) orden = Math.min(...conCodigo.map((f) => f.orden));
+  else orden = apartados.reduce((m, f) => Math.max(m, f.orden), 0) + 1;
+  const numero = apartados.reduce((m, f) => Math.max(m, f.numero), 0) + 1;
+  const ficha: Ficha = { id, kind: 'apartado', numero, codigo, titulo, estado: 'sin_empezar', orden, pasos: [], enlaces: [], notas: [] };
+  const fichas = d.fichas.map((f) => (f.kind === 'apartado' && f.orden >= orden ? { ...f, orden: f.orden + 1 } : f));
+  return { data: { ...d, fichas: [...fichas, ficha] }, id };
 }
 
 export function editarFicha(d: AppData, id: string, patch: Patch<Ficha>): AppData {
@@ -54,12 +74,34 @@ export function moverFicha(d: AppData, id: string, dir: -1 | 1): AppData {
 }
 
 // Pasos
-export function anadirPaso(d: AppData, fichaId: string, texto: string): AppData {
-  const paso: Paso = { id: newId(), texto, hecho: false };
+const OPCIONALES_PASO = ['estado', 'origenes', 'referencia', 'cita', 'notas', 'fecha', 'porComprobar'] as const;
+
+/** Quita los campos opcionales vacíos ('' , [], false, undefined) para no guardarlos. */
+function limpiarPaso(p: Paso): Paso {
+  const out: Paso = { ...p };
+  for (const k of OPCIONALES_PASO) {
+    const v = out[k];
+    if (v === undefined || v === false || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length)) delete out[k];
+  }
+  return out;
+}
+
+/** Mantiene `hecho` y `estado` de acuerdo: el que cambia manda. */
+function sincronizarEstado(p: Paso, patch: Patch<Paso>): Paso {
+  if (patch.estado !== undefined) return { ...p, hecho: patch.estado === 'terminado' };
+  if (patch.hecho !== undefined) return { ...p, estado: patch.hecho ? 'terminado' : 'sin_empezar' };
+  return p;
+}
+
+export function anadirPaso(d: AppData, fichaId: string, texto: string, campos: CamposPaso = {}): AppData {
+  const paso = limpiarPaso({ ...campos, id: newId(), texto, hecho: campos.estado === 'terminado' });
   return mapFicha(d, fichaId, (f) => ({ ...f, pasos: [...f.pasos, paso] }));
 }
 export function editarPaso(d: AppData, fichaId: string, pasoId: string, patch: Patch<Paso>): AppData {
-  return mapFicha(d, fichaId, (f) => ({ ...f, pasos: f.pasos.map((p) => (p.id === pasoId ? { ...p, ...patch } : p)) }));
+  return mapFicha(d, fichaId, (f) => ({
+    ...f,
+    pasos: f.pasos.map((p) => (p.id === pasoId ? limpiarPaso(sincronizarEstado({ ...p, ...patch }, patch)) : p)),
+  }));
 }
 export function borrarPaso(d: AppData, fichaId: string, pasoId: string): AppData {
   return mapFicha(d, fichaId, (f) => ({ ...f, pasos: f.pasos.filter((p) => p.id !== pasoId) }));

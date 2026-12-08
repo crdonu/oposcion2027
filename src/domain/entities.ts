@@ -20,11 +20,50 @@ export const FICHA_PREFIX: Record<FichaKind, string> = {
   unidad: 'Unidad',
 };
 
+/** Etiquetas del estado en los pasos (como en la hoja de correcciones). */
+export const ESTADO_PASO_LABEL: Record<Estado, string> = {
+  sin_empezar: 'Pendiente',
+  en_curso: 'En curso',
+  terminado: 'Hecho',
+};
+
+/** Quién pide un cambio (un paso puede tener varios). */
+export type OrigenPaso = 'preparador' | 'orientaciones' | 'convocatoria' | 'criterios' | 'normativa' | 'otras';
+
+export const ORIGENES: OrigenPaso[] = ['preparador', 'orientaciones', 'convocatoria', 'criterios', 'normativa', 'otras'];
+
+export const ORIGEN_LABEL: Record<OrigenPaso, string> = {
+  preparador: 'Preparador',
+  orientaciones: 'Orientaciones',
+  convocatoria: 'Convocatoria',
+  criterios: 'Criterios de evaluación 2025',
+  normativa: 'Normativa',
+  otras: 'Otras correcciones',
+};
+
 export interface Paso {
   id: string;
+  /** Qué hay que hacer (una línea). */
   texto: string;
+  /** Se mantiene por compatibilidad: siempre igual a (estado === 'terminado'). */
   hecho: boolean;
+  estado?: Estado;
+  /** Quién lo pide (puede ser más de uno). */
+  origenes?: OrigenPaso[];
+  /** «comentario 12», «pág. 22», «B.5, punto 5.6». */
+  referencia?: string;
+  /** Qué dice: texto literal del comentario o del documento. */
+  cita?: string;
+  /** Notas propias; mismo formato que las notas (**negrita**, viñetas «- »). */
+  notas?: string;
+  /** YYYY-MM-DD: cuándo hacerlo. */
+  fecha?: string;
+  /** «Sin comprobar»: el dato aún no se ha verificado en la norma o el documento. */
+  porComprobar?: boolean;
 }
+
+/** Campos opcionales de un paso (todo menos id, texto y hecho). */
+export type CamposPaso = Omit<Paso, 'id' | 'texto' | 'hecho'>;
 
 export interface Enlace {
   id: string;
@@ -45,6 +84,8 @@ export interface Ficha {
   id: string;
   kind: FichaKind;
   numero: number;
+  /** Solo apartados: código del índice («Introducción», «A», «A.1», «B.3.1»…). Si existe, se muestra en lugar del número. */
+  codigo?: string;
   titulo: string;
   estado: Estado;
   orden: number;

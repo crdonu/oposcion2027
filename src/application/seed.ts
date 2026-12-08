@@ -1,6 +1,7 @@
 // Datos con los que arranca la aplicación la primera vez.
 import type { AppData, Ficha, FichaKind, Requisito, RequisitoGrupo, SeccionConvocatoria } from '../domain/entities';
 import { newId } from './ids';
+import { INDICE, nuevoApartado } from './indice';
 
 function fichas(kind: FichaKind, titulos: string[]): Ficha[] {
   return titulos.map((titulo, i) => ({
@@ -10,25 +11,8 @@ function fichas(kind: FichaKind, titulos: string[]): Ficha[] {
 
 const vacios = (n: number) => Array.from({ length: n }, () => '');
 
-const APARTADOS = [
-  'Introducción',
-  'Fundamentación',
-  'Contextualización',
-  'Identificación del título y del módulo',
-  'Elementos curriculares',
-  'Unidades didácticas',
-  'Metodología',
-  'Formación en empresa (FP Dual)',
-  'Evaluación',
-  'Atención a la diversidad',
-  'Evaluación de la propia práctica docente',
-];
-
-const PASOS_APARTADO: Record<number, string[]> = {
-  4: ['Denominación', 'Código', 'Duración', 'Curso', 'Régimen dual'],
-  8: ['Protocolos de renuncia'],
-  10: ['Principio de diseño universal', 'Medidas generales', 'Medidas específicas', 'Adaptaciones de acceso'],
-};
+/** Apartados de la programación: el índice con sus códigos (y sus pasos iniciales, en `indice.ts`). */
+const APARTADOS = (): Ficha[] => INDICE.map(([codigo, titulo], i) => nuevoApartado(codigo, titulo, i + 1, i + 1));
 
 const CONTENIDO = [
   'Introducción',
@@ -87,10 +71,7 @@ function convocatoria(): SeccionConvocatoria[] {
 }
 
 export function crearDatosIniciales(): AppData {
-  const apartados = fichas('apartado', APARTADOS).map((f) => ({
-    ...f,
-    pasos: (PASOS_APARTADO[f.numero] ?? []).map((texto) => ({ id: newId(), texto, hecho: false })),
-  }));
+  const apartados = APARTADOS();
   return {
     version: 1,
     fichas: [

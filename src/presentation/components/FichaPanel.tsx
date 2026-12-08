@@ -1,13 +1,15 @@
 // Ficha de detalle: se abre a la derecha y puede ponerse a pantalla completa.
 import { lazy, Suspense, useState } from 'react';
 import { ESTADOS, ESTADO_LABEL, FICHA_PREFIX, type Estado, type Ficha } from '../../domain/entities';
-import { progresoPasos } from '../../domain/rules';
+import { estadoPaso, progresoPasos } from '../../domain/rules';
 import * as uc from '../../application/useCases';
+import { CODIGO_UNIDADES } from '../../application/indice';
 import { useStore } from '../state/AppStore';
 import { Icon } from './Icons';
-import { Checkbox, ProgressBar } from './ui';
+import { ProgressBar } from './ui';
 import { NotaRender } from './notaFormat';
 import { EnlacesSection } from './Enlaces';
+import { PasoItem } from './PasoItem';
 
 // El editor se descarga solo cuando hace falta.
 const NotaEditor = lazy(() => import('./NotaEditor'));
@@ -16,6 +18,13 @@ function fecha(iso: string): string {
   return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+// «Ocultar hechos» vale para todas las fichas mientras dura la sesión.
+const KEY_OCULTAR = 'pasos-ocultar-hechos';
+const leerOcultar = () => { try { return sessionStorage.getItem(KEY_OCULTAR) === '1'; } catch { return false; } };
+
+/** Cabecera de la ficha: «Apartado B.3.1», «Tema 13»… */
+const cabecera = (f: Ficha) => `${FICHA_PREFIX[f.kind]} ${f.kind === 'apartado' && f.codigo?.trim() ? f.codigo.trim() : f.numero}`;
+
 export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: string; onClose: () => void }) {
   const { run } = useStore();
   const [full, setFull] = useState(false);
@@ -23,8 +32,23 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
   const [nuevaNota, setNuevaNota] = useState('');
   const [notaAbierta, setNotaAbierta] = useState(false);
   const [editNota, setEditNota] = useState<{ id: string; texto: string } | null>(null);
+  const [abiertos, setAbiertos] = useState<Set<string>>(() => new Set());
+  const [ocultarHechos, setOcultarHechos] = useState(leerOcultar);
   const pp = progresoPasos(ficha);
   const id = ficha.id;
+  const esApartado = ficha.kind === 'apartado';
+  const pasosVisibles = ocultarHechos ? ficha.pasos.filter((p) => estadoPaso(p) !== 'terminado') : ficha.pasos;
+  const ocultos = ficha.pasos.length - pasosVisibles.length;
+
+  const alternarPaso = (pid: string) => setAbiertos((s) => {
+    const n = new Set(s);
+    if (n.has(pid)) n.delete(pid); else n.add(pid);
+    return n;
+  });
+  const cambiarOcultar = (v: boolean) => {
+    setOcultarHechos(v);
+    try { sessionStorage.setItem(KEY_OCULTAR, v ? '1' : '0'); } catch { /* nada */ }
+  };
 
   const addPaso = () => {
     if (!nuevoPaso.trim()) return;
@@ -38,16 +62,20 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
     setNotaAbierta(false);
   };
   const borrar = () => {
-    if (confirm(`¿Borrar ${FICHA_PREFIX[ficha.kind].toLowerCase()} ${ficha.numero}? No se puede deshacer.`)) {
+    if (confirm(`¿Borrar ${ficha.kind === 'unidad' ? 'la' : 'el'} ${cabecera(ficha).replace(/^\S+/, (p) => p.toLowerCase())}? No se puede deshacer.`)) {
       run((d) => uc.borrarFicha(d, id));
       onClose();
     }
   };
+  const irAUnidades = () => {
+    onClose();
+    setTimeout(() => document.getElementById('unidades')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
 
   return (
-    <aside className={`ficha ${full ? 'is-full' : ''}`} aria-label={`Ficha de ${FICHA_PREFIX[ficha.kind]} ${ficha.numero}`}>
+    <aside className={`ficha ${full ? 'is-full' : ''}`} aria-label={`Ficha de ${cabecera(ficha)}`}>
       <div className="ficha-top">
-        <span className="ficha-kicker" style={{ color }}>{FICHA_PREFIX[ficha.kind]} {ficha.numero}</span>
+        <span className="ficha-kicker" style={{ color }}>{cabecera(ficha)}</span>
         <span className="row gap-2">
           <button className="icon-btn" aria-label="Mover antes" title="Mover antes" onClick={() => run((d) => uc.moverFicha(d, id, -1))}><Icon name="up" /></button>
           <button className="icon-btn" aria-label="Mover después" title="Mover después" onClick={() => run((d) => uc.moverFicha(d, id, 1))}><Icon name="down" /></button>
@@ -62,12 +90,22 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
           aria-label="Título" onChange={(e) => run((d) => uc.editarFicha(d, id, { titulo: e.target.value }))} />
 
         <div className="props">
-          <span className="muted">Número</span>
-          <input className="num-input" type="number" min={0} value={ficha.numero} aria-label="Número"
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              if (e.target.value !== '' && Number.isInteger(n) && n >= 0) run((d) => uc.editarFicha(d, id, { numero: n }));
-            }} />
+          {esApartado ? (
+            <>
+              <span className="muted">Código</span>
+              <input className="num-input codigo-input" value={ficha.codigo ?? ''} placeholder={`p. ej., B.3.1 (ahora ${ficha.numero})`} aria-label="Código"
+                onChange={(e) => run((d) => uc.editarFicha(d, id, { codigo: e.target.value || undefined }))} />
+            </>
+          ) : (
+            <>
+              <span className="muted">Número</span>
+              <input className="num-input" type="number" min={0} value={ficha.numero} aria-label="Número"
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  if (e.target.value !== '' && Number.isInteger(n) && n >= 0) run((d) => uc.editarFicha(d, id, { numero: n }));
+                }} />
+            </>
+          )}
           <span className="muted">Estado</span>
           <select className={`estado-select chip-${ficha.estado}`} value={ficha.estado} aria-label="Estado"
             onChange={(e) => run((d) => uc.cambiarEstado(d, id, e.target.value as Estado))}>
@@ -80,15 +118,25 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
           </span>
         </div>
 
+        {esApartado && ficha.codigo?.trim() === CODIGO_UNIDADES && (
+          <p className="small ficha-aviso">
+            Aquí se desarrollan las unidades UD1 a UD12. Cada una tiene su ficha en «Unidades didácticas».{' '}
+            <button type="button" className="link-btn" onClick={irAUnidades}>Ir a las unidades</button>
+          </p>
+        )}
+
         <section className="ficha-section">
-          <h3>Pasos</h3>
-          {ficha.pasos.map((p) => (
-            <div key={p.id} className="paso">
-              <Checkbox checked={p.hecho} label="Marcar paso" onChange={(v) => run((d) => uc.editarPaso(d, id, p.id, { hecho: v }))} />
-              <input className={`inline-input ${p.hecho ? 'is-done' : ''}`} value={p.texto} aria-label="Paso"
-                onChange={(e) => run((d) => uc.editarPaso(d, id, p.id, { texto: e.target.value }))} />
-              <button className="icon-btn subtle" aria-label="Borrar paso" onClick={() => run((d) => uc.borrarPaso(d, id, p.id))}><Icon name="trash" size={16} /></button>
-            </div>
+          <div className="pasos-head">
+            <h3>Pasos</h3>
+            {ficha.pasos.length > 0 && (
+              <label className="field-inline small muted">
+                <input type="checkbox" checked={ocultarHechos} onChange={(e) => cambiarOcultar(e.target.checked)} />
+                Ocultar hechos{ocultarHechos && ocultos > 0 ? ` (${ocultos})` : ''}
+              </label>
+            )}
+          </div>
+          {pasosVisibles.map((p) => (
+            <PasoItem key={p.id} fichaId={id} paso={p} abierto={abiertos.has(p.id)} onToggle={() => alternarPaso(p.id)} />
           ))}
           <form className="add-row" onSubmit={(e) => { e.preventDefault(); addPaso(); }}>
             <input value={nuevoPaso} placeholder="+ Añadir paso" aria-label="Nuevo paso" onChange={(e) => setNuevoPaso(e.target.value)} />

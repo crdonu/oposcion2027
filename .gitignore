@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Datos propios para «Añadir desde un archivo»: no se suben a GitHub
+docs/correcciones-programacion.json

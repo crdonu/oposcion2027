@@ -5,6 +5,7 @@ import { fichasDe, progresoFichas } from '../../domain/rules';
 import * as uc from '../../application/useCases';
 import { newId } from '../../application/ids';
 import { useStore } from '../state/AppStore';
+import { useFichaSeleccionada } from '../state/useFichaSeleccionada';
 import { FichaGrid } from '../components/FichaGrid';
 import { FichaPanel } from '../components/FichaPanel';
 import { Icon, type IconName } from '../components/Icons';
@@ -15,7 +16,7 @@ const FILTROS: Array<[Filtro, string]> = [['todos', 'Todos'], ['sin_empezar', 'S
 
 export function FichasPage({ kind, title, icon, color, nuevo }: { kind: FichaKind; title: string; icon: IconName; color: string; nuevo: string }) {
   const { data, run } = useStore();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useFichaSeleccionada();
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const todas = fichasDe(data, kind);
   const visibles = filtro === 'todos' ? todas : todas.filter((f) => f.estado === filtro);

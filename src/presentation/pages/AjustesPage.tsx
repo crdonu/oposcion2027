@@ -2,6 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { pwa } from '../../infrastructure/pwa';
 import * as uc from '../../application/useCases';
 import { aplicarAdicion, leerAdicion, planAdicion, type Adicion, type PlanAdicion } from '../../application/anadir';
+import { convertirIndice } from '../../application/indice';
 import { copiaPrevia } from '../../infrastructure/CopiaPrevia';
 import { AnadirDialog } from '../components/AnadirDialog';
 import { useDriveSync } from '../state/DriveSync';
@@ -17,7 +18,24 @@ export function AjustesPage({ onLogout, cloud }: { onLogout: () => void; cloud: 
   const [msgAnadir, setMsgAnadir] = useState('');
   const [pendiente, setPendiente] = useState<{ archivo: string; adicion: Adicion; plan: PlanAdicion } | null>(null);
   const [copia, setCopia] = useState(() => copiaPrevia.leer());
+  const [conversion, setConversion] = useState<PlanAdicion | null>(null);
+  const [msgIndice, setMsgIndice] = useState('');
   const drive = useDriveSync();
+  const QUE_INDICE = 'el paso al índice nuevo';
+  const indicePendiente = convertirIndice(data).plan.cambios > 0;
+
+  const previaIndice = () => {
+    setMsgIndice('');
+    const { plan } = convertirIndice(data);
+    setConversion({ lineas: plan.lineas.map((l) => ({ ...l, kind: 'apartado' })), avisos: plan.avisos, repetidos: 0, total: plan.cambios });
+  };
+  const confirmarIndice = () => {
+    copiaPrevia.guardar(data, QUE_INDICE);
+    setCopia(copiaPrevia.leer());
+    run((d) => convertirIndice(d).data);
+    setConversion(null);
+    setMsgIndice('Hecho: los apartados ya siguen el índice nuevo.');
+  };
   const canInstall = useSyncExternalStore(pwa.subscribe, pwa.canInstall);
 
   const exportar = () => {
@@ -60,14 +78,21 @@ export function AjustesPage({ onLogout, cloud }: { onLogout: () => void; cloud: 
     setPendiente(null);
   };
 
+  const queCopia = copia?.que ?? 'la última adición';
   const deshacerAdicion = () => {
     if (!copia) return;
-    if (!confirm('Tus datos volverán a como estaban antes de la última adición. Se perderá también lo que hayas cambiado después. ¿Seguir?')) return;
+    if (!confirm(`Tus datos volverán a como estaban antes de ${queCopia}. Se perderá también lo que hayas cambiado después. ¿Seguir?`)) return;
     replaceAll(copia.data);
     copiaPrevia.borrar();
     setCopia(null);
-    setMsgAnadir('Se ha deshecho la última adición.');
+    if (queCopia === QUE_INDICE) setMsgIndice('Se ha deshecho el paso al índice nuevo.');
+    else setMsgAnadir('Se ha deshecho la última adición.');
   };
+  const botonDeshacer = copia && (
+    <button className="btn" onClick={deshacerAdicion}>
+      Deshacer {queCopia} ({new Date(copia.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})
+    </button>
+  );
 
   return (
     <div className="page page-narrow">
@@ -122,11 +147,28 @@ export function AjustesPage({ onLogout, cloud }: { onLogout: () => void; cloud: 
         {msg && <p className="small">{msg}</p>}
       </section>
       <section className="settings-block">
+        <h2>Índice de la programación</h2>
+        {indicePendiente ? (
+          <p className="small muted">Pone a tus apartados el código y el título del índice nuevo (Introducción, A, A.1… B.8, Conclusión, Bibliografía) y crea los que falten. Cada apartado conserva sus pasos, notas, enlaces, estado y tareas; «Identificación del título y del módulo» se une a Introducción. Antes de hacerlo enseña lo que va a cambiar.</p>
+        ) : (
+          <p className="small muted">Tus apartados ya siguen el índice nuevo.</p>
+        )}
+        <span className="row gap-2 wrap">
+          {indicePendiente && <button className="btn primary" onClick={previaIndice}>Pasar al índice nuevo…</button>}
+          {copia?.que === QUE_INDICE && botonDeshacer}
+        </span>
+        {msgIndice && <p className="small">{msgIndice}</p>}
+      </section>
+      {conversion && (
+        <AnadirDialog plan={conversion} onConfirm={confirmarIndice} onClose={() => setConversion(null)}
+          textos={{ titulo: 'Pasar al índice nuevo', nada: 'Los apartados ya siguen el índice nuevo', boton: 'Pasar al índice nuevo' }} />
+      )}
+      <section className="settings-block">
         <h2>Añadir desde un archivo</h2>
-        <p className="small muted">Suma a tus datos lo que venga en el archivo (pasos, notas, enlaces, tareas o requisitos). No borra ni cambia nada de lo que ya tienes.</p>
+        <p className="small muted">Suma a tus datos lo que venga en el archivo (pasos con todos sus campos, notas, enlaces, tareas o requisitos). No borra ni cambia nada de lo que ya tienes.</p>
         <span className="row gap-2 wrap">
           <button className="btn primary" onClick={() => addRef.current?.click()}>Elegir archivo…</button>
-          {copia && <button className="btn" onClick={deshacerAdicion}>Deshacer la última adición ({new Date(copia.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})</button>}
+          {copia?.que !== QUE_INDICE && botonDeshacer}
           <input ref={addRef} type="file" accept="application/json,.json" hidden onChange={(e) => { if (e.target.files?.[0]) void elegirAdicion(e.target.files[0]); e.target.value = ''; }} />
         </span>
         {msgAnadir && <p className="small">{msgAnadir}</p>}

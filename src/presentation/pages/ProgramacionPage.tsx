@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { FichaKind } from '../../domain/entities';
 import { fichasDe, progresoFichas } from '../../domain/rules';
@@ -9,9 +10,75 @@ import { ApartadosIndice } from '../components/ApartadosIndice';
 import { FichaGrid } from '../components/FichaGrid';
 import { FichaPanel } from '../components/FichaPanel';
 import { Icon } from '../components/Icons';
+import { MenuMas } from '../components/Menu';
 import { PageHeader, ProgressBar } from '../components/ui';
 
 const COLOR = 'var(--c-prog)';
+
+/** Si el enlace es de esta misma app («…/oposcion2027/#/normativa» o «#/normativa»), la ruta interna; si no, null. */
+function rutaInterna(url: string): string | null {
+  const base = window.location.origin + window.location.pathname;
+  if (url.startsWith('#/')) return url.slice(1);
+  if (url.startsWith(base)) {
+    const m = /#(\/.*)$/.exec(url);
+    return m ? m[1] : '/';
+  }
+  return null;
+}
+
+/** Lista de «Consulta»: Requisitos y Documentos, fijos, y los enlaces que se van añadiendo. */
+function Consulta() {
+  const { data, run } = useStore();
+  const [abierto, setAbierto] = useState(false);
+  const [form, setForm] = useState({ titulo: '', url: '' });
+  const enlaces = data.consulta ?? [];
+
+  const cerrar = () => { setAbierto(false); setForm({ titulo: '', url: '' }); };
+  const anadir = () => {
+    let url = form.url.trim();
+    if (!url) return;
+    if (!url.startsWith('#/') && !/^https?:\/\//i.test(url)) url = `https://${url}`;
+    run((d) => uc.anadirConsulta(d, form.titulo.trim() || url, url));
+    cerrar();
+  };
+
+  return (
+    <aside className="libro-accesos" aria-label="Consulta">
+      <h2 className="libro-banda">Consulta</h2>
+      <Link className="consulta-link" to="/programacion/requisitos"><Icon name="lista" size={18} /><span>Requisitos</span></Link>
+      <Link className="consulta-link" to="/programacion/documentos"><Icon name="libros" size={18} /><span>Documentos</span></Link>
+      {enlaces.map((e, i) => {
+        const ruta = rutaInterna(e.url);
+        return (
+          <div key={e.id} className="consulta-item">
+            {ruta
+              ? <Link className="consulta-link" to={ruta}><Icon name="link" size={18} /><span>{e.titulo}</span></Link>
+              : <a className="consulta-link" href={e.url} target="_blank" rel="noreferrer"><Icon name="link" size={18} /><span>{e.titulo}</span></a>}
+            <MenuMas label={`Opciones de ${e.titulo}`} opciones={[
+              ...(i > 0 ? [{ label: 'Subir', onClick: () => run((d) => uc.moverConsulta(d, e.id, -1)) }] : []),
+              ...(i < enlaces.length - 1 ? [{ label: 'Bajar', onClick: () => run((d) => uc.moverConsulta(d, e.id, 1)) }] : []),
+              { label: 'Quitar', onClick: () => confirm(`¿Quitar «${e.titulo}» de Consulta?`) && run((d) => uc.borrarConsulta(d, e.id)), danger: true },
+            ]} />
+          </div>
+        );
+      })}
+      {!abierto ? (
+        <button type="button" className="link-btn consulta-anadir" onClick={() => setAbierto(true)}>+ Añadir</button>
+      ) : (
+        <form className="consulta-form" onSubmit={(ev) => { ev.preventDefault(); anadir(); }}>
+          <input value={form.titulo} placeholder="Nombre" aria-label="Nombre" autoFocus
+            onChange={(ev) => setForm((s) => ({ ...s, titulo: ev.target.value }))} />
+          <input value={form.url} placeholder="Pega el enlace" aria-label="Enlace"
+            onChange={(ev) => setForm((s) => ({ ...s, url: ev.target.value }))} />
+          <span className="row gap-2">
+            <button className="btn small-btn" type="submit">Añadir</button>
+            <button className="link-btn" type="button" onClick={cerrar}>Cancelar</button>
+          </span>
+        </form>
+      )}
+    </aside>
+  );
+}
 
 export function ProgramacionPage() {
   const { data, run } = useStore();
@@ -57,11 +124,7 @@ export function ProgramacionPage() {
           </div>
 
           {/* Consulta: lo que se quiere tener a mano mientras se escribe la programación */}
-          <aside className="libro-accesos" aria-label="Consulta">
-            <h2 className="libro-banda">Consulta</h2>
-            <Link to="/programacion/requisitos"><Icon name="lista" size={18} /><span>Requisitos</span></Link>
-            <Link to="/programacion/documentos"><Icon name="libros" size={18} /><span>Documentos</span></Link>
-          </aside>
+          <Consulta />
         </div>
       </div>
       {ficha && <FichaPanel key={ficha.id} ficha={ficha} color={COLOR} onClose={() => setSelected(null)} />}

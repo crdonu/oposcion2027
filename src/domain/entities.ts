@@ -168,4 +168,6 @@ export interface AppData {
   requisitos: Requisito[];
   convocatoria: SeccionConvocatoria[];
   ajustes: Ajustes;
+  /** Enlaces que la usuaria añade a «Consulta» en Programación (páginas de la app, Drive, webs…). */
+  consulta?: Enlace[];
 }

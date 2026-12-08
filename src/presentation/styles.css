@@ -580,10 +580,16 @@ textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; pad
 
 .libro-accesos { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 2px; }
 .libro-accesos .libro-banda { margin-bottom: 8px; }
-.libro-accesos a, .libro-accesos button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 0; border: none; background: none; cursor: pointer; text-align: left; text-decoration: none; color: var(--text); font: inherit; font-size: 15px; text-transform: uppercase; letter-spacing: 0.02em; }
-.libro-accesos a span, .libro-accesos button span { text-decoration: underline; text-decoration-color: var(--border); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.libro-accesos a:hover span, .libro-accesos button:hover span { text-decoration-color: var(--faint); }
+.libro-accesos .consulta-link { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 0; border: none; background: none; cursor: pointer; text-align: left; text-decoration: none; color: var(--text); font: inherit; font-size: 15px; text-transform: uppercase; letter-spacing: 0.02em; }
+.libro-accesos .consulta-link span { text-decoration: underline; text-decoration-color: var(--border); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.libro-accesos .consulta-link:hover span { text-decoration-color: var(--faint); }
 .libro-accesos svg { flex-shrink: 0; color: var(--muted); }
+.consulta-item { display: flex; align-items: center; gap: 4px; }
+.consulta-item .consulta-link { flex: 1; min-width: 0; }
+.consulta-item .consulta-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.consulta-anadir { margin-top: 4px; }
+.consulta-form { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.consulta-form input { min-height: 34px; border: 1px solid var(--border); border-radius: 6px; padding: 0 8px; background: var(--bg); font-size: 14px; }
 
 .grid-paginas { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .card.card-pagina, .card.card-pagina.is-selected { padding: 0; gap: 0; overflow: hidden; justify-content: flex-start; align-items: stretch; min-height: 0; }

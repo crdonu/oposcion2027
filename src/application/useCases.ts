@@ -182,6 +182,23 @@ export function borrarEnlacePagina(d: AppData, id: string, enlaceId: string): Ap
   return mapPagina(d, id, (p) => ({ ...p, enlaces: p.enlaces.filter((e) => e.id !== enlaceId) }));
 }
 
+// ---------- Enlaces de «Consulta» (Programación) ----------
+
+export function anadirConsulta(d: AppData, titulo: string, url: string): AppData {
+  return { ...d, consulta: [...(d.consulta ?? []), { id: newId(), titulo, url }] };
+}
+export function borrarConsulta(d: AppData, id: string): AppData {
+  return { ...d, consulta: (d.consulta ?? []).filter((e) => e.id !== id) };
+}
+export function moverConsulta(d: AppData, id: string, delta: -1 | 1): AppData {
+  const lista = [...(d.consulta ?? [])];
+  const i = lista.findIndex((e) => e.id === id);
+  const j = i + delta;
+  if (i < 0 || j < 0 || j >= lista.length) return d;
+  [lista[i], lista[j]] = [lista[j], lista[i]];
+  return { ...d, consulta: lista };
+}
+
 // ---------- Documentos de consulta (Programación) ----------
 
 export function anadirDocumento(d: AppData, doc: Omit<DocumentoConsulta, 'id' | 'orden'>): AppData {

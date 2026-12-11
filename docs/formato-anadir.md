@@ -73,4 +73,4 @@ Un paso puede ser un texto o un objeto. En el objeto solo `texto` es obligatorio
 - Notas (y `cita` y `notas` de los pasos): `**texto**` es negrita y una línea que empieza por `- ` es una viñeta (dos espacios delante por cada nivel).
 - No se repite nada que ya exista (mismo texto en la misma ficha, misma tarea el mismo día, mismo enlace).
 
-Ejemplo completo: `docs/ejemplo-anadir.json`.
+Ejemplo completo: el archivo `ejemplo-anadir.json`, que está junto a este.

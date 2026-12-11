@@ -1,4 +1,4 @@
-import { FICHA_PREFIX, type Ficha } from '../../domain/entities';
+import { etiquetaNumero, type Ficha } from '../../domain/entities';
 import { EstadoChip } from './ui';
 import { useArrastrarFichas } from './arrastrarFichas';
 import { TarjetaNueva, TarjetaPagina } from './TarjetaPagina';
@@ -9,7 +9,7 @@ export function FichaGrid({ fichas, color, selectedId, onSelect, cols = 'grid-ca
   galeria?: boolean; nuevo?: { texto: string; onClick: () => void };
 }) {
   const arrastre = useArrastrarFichas();
-  const etiqueta = (f: Ficha) => (showPrefix ? `${FICHA_PREFIX[f.kind]} ${f.numero}` : `${f.numero}.`);
+  const etiqueta = (f: Ficha) => (showPrefix ? etiquetaNumero(f.kind, f.numero) : `${f.numero}.`);
   if (galeria) {
     return (
       <div className="grid-cards grid-paginas">

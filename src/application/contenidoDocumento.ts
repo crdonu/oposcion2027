@@ -104,8 +104,9 @@ export function contenidoDocumento(data: AppData, hoy: string, ahora: Date = new
 ${tareas.length ? `<ul>${tareas.map(filaTarea).join('')}</ul>` : ''}
 ${conFecha.length ? `<h3>Pasos con fecha</h3><ul>${conFecha.map(filaPaso).join('')}</ul>` : ''}
 <h2>Programación</h2>
-${fichasDe(data, 'apartado').map(fichaHtml).join('')}
-${listaFichas(data, 'unidad', 'Unidades didácticas')}
+${fichasDe(data, 'apartado').filter((f) => !f.fueraDeIndice).map(fichaHtml).join('')}
+${fichasDe(data, 'apartado').some((f) => f.fueraDeIndice) ? `<h3>Sin colocar (ya no están en el índice)</h3>${fichasDe(data, 'apartado').filter((f) => f.fueraDeIndice).map(fichaHtml).join('')}` : ''}
+${listaFichas(data, 'unidad', 'Unidades de trabajo')}
 ${req('contenido')}${req('formato')}
 ${paginasConsulta.length ? `<h3>Consulta</h3>${paginasConsulta.map((p) => paginaHtml(p, 'h4')).join('')}` : ''}
 <h3>Documentos de consulta</h3>

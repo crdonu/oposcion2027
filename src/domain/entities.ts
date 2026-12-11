@@ -17,8 +17,11 @@ export const FICHA_PREFIX: Record<FichaKind, string> = {
   tema: 'Tema',
   caso: 'Caso',
   apartado: 'Apartado',
-  unidad: 'Unidad',
+  unidad: 'UT',
 };
+
+/** «Tema 13», «Caso 2», «UT0» (las unidades de trabajo van sin espacio). */
+export const etiquetaNumero = (kind: FichaKind, numero: number) => (kind === 'unidad' ? `UT${numero}` : `${FICHA_PREFIX[kind]} ${numero}`);
 
 /** Etiquetas del estado en los pasos (como en la hoja de correcciones). */
 export const ESTADO_PASO_LABEL: Record<Estado, string> = {
@@ -92,6 +95,8 @@ export interface Ficha {
   pasos: Paso[];
   enlaces: Enlace[];
   notas: Nota[];
+  /** Solo apartados: ya no está en el índice; se guarda con su contenido en «Sin colocar». */
+  fueraDeIndice?: boolean;
 }
 
 /** Tipo de tarea del calendario. Determina su color. */

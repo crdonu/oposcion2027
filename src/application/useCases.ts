@@ -17,8 +17,16 @@ const mapFicha = (d: AppData, id: string, fn: (f: Ficha) => Ficha): AppData => (
 
 export function crearFicha(d: AppData, kind: FichaKind, id: string = newId()): { data: AppData; id: string } {
   const delKind = d.fichas.filter((f) => f.kind === kind);
-  const numero = delKind.reduce((m, f) => Math.max(m, f.numero), 0) + 1;
-  const orden = delKind.reduce((m, f) => Math.max(m, f.orden), 0) + 1;
+  // Las unidades de trabajo empiezan en UT0: la nueva toma el primer número libre desde el 0.
+  let numero = delKind.reduce((m, f) => Math.max(m, f.numero), 0) + 1;
+  if (kind === 'unidad') {
+    const usados = new Set(delKind.map((f) => f.numero));
+    numero = 0;
+    while (usados.has(numero)) numero += 1;
+  }
+  const orden = kind === 'unidad' && numero < Math.max(...delKind.map((f) => f.numero), -1)
+    ? Math.min(...delKind.map((f) => f.orden), 1) - 1
+    : delKind.reduce((m, f) => Math.max(m, f.orden), 0) + 1;
   const ficha: Ficha = { id, kind, numero, titulo: '', estado: 'sin_empezar', orden, pasos: [], enlaces: [], notas: [] };
   return { data: { ...d, fichas: [...d.fichas, ficha] }, id: ficha.id };
 }
@@ -143,6 +151,26 @@ export function editarNota(d: AppData, fichaId: string, notaId: string, texto: s
 }
 export function borrarNota(d: AppData, fichaId: string, notaId: string): AppData {
   return mapFicha(d, fichaId, (f) => ({ ...f, notas: f.notas.filter((n) => n.id !== notaId) }));
+}
+
+// ---------- Mover contenido entre fichas ----------
+
+type ListaFicha = 'pasos' | 'notas' | 'enlaces';
+
+/** Mueve un paso, una nota o un enlace de una ficha a otra (al final de su lista). */
+export function moverElemento(d: AppData, lista: ListaFicha, desdeId: string, elementoId: string, hastaId: string): AppData {
+  if (desdeId === hastaId) return d;
+  const desde = d.fichas.find((f) => f.id === desdeId);
+  const elemento = (desde?.[lista] as Array<{ id: string }> | undefined)?.find((x) => x.id === elementoId);
+  if (!desde || !elemento || !d.fichas.some((f) => f.id === hastaId)) return d;
+  return {
+    ...d,
+    fichas: d.fichas.map((f) => {
+      if (f.id === desdeId) return { ...f, [lista]: (f[lista] as Array<{ id: string }>).filter((x) => x.id !== elementoId) };
+      if (f.id === hastaId) return { ...f, [lista]: [...(f[lista] as Array<{ id: string }>), elemento] };
+      return f;
+    }),
+  };
 }
 
 // ---------- Normativa ----------

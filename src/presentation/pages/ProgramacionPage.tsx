@@ -13,6 +13,9 @@ import { PaginaPanel } from './NormativaPage';
 import { Icon } from '../components/Icons';
 import { MenuMas } from '../components/Menu';
 import { PageHeader, ProgressSummary } from '../components/ui';
+import { IndiceDialog } from '../components/IndiceDialog';
+import { aplicarIndice } from '../../application/editarIndice';
+import { copiaPrevia } from '../../infrastructure/CopiaPrevia';
 
 const COLOR = 'var(--c-prog)';
 
@@ -71,7 +74,14 @@ export function ProgramacionPage() {
   const [selected, setSelected] = useFichaSeleccionada();
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const filtrar = <T extends { estado: Estado }>(l: T[]) => (filtro === 'todos' ? l : l.filter((f) => f.estado === filtro));
-  const apartados = fichasDe(data, 'apartado');
+  const todos = fichasDe(data, 'apartado');
+  const apartados = todos.filter((f) => !f.fueraDeIndice);
+  const sinColocar = todos.filter((f) => f.fueraDeIndice);
+  const [editandoIndice, setEditandoIndice] = useState(false);
+  const guardarIndice = (texto: string) => {
+    copiaPrevia.guardar(data, 'el cambio de índice');
+    run((d) => aplicarIndice(d, texto).data);
+  };
   const unidades = fichasDe(data, 'unidad');
   const ficha = data.fichas.find((f) => f.id === selected);
   // Página de «Consulta» abierta (solo se ve un panel a la vez: o la ficha o la página).
@@ -98,7 +108,10 @@ export function ProgramacionPage() {
     <>
       <div className="seccion-cabecera" id={kind === 'unidad' ? 'unidades' : undefined}>
         <h2 className="seccion-titulo">{label}</h2>
-        <button className="btn primary" onClick={() => crear(kind)}><Icon name="plus" size={16} strokeWidth={2.2} />{nuevo}</button>
+        <span className="row gap-2">
+          {kind === 'apartado' && <button className="btn" onClick={() => setEditandoIndice(true)}><Icon name="edit" size={15} />Editar índice</button>}
+          <button className="btn primary" onClick={() => crear(kind)}><Icon name="plus" size={16} strokeWidth={2.2} />{nuevo}</button>
+        </span>
       </div>
       <ProgressSummary p={progresoFichas(lista)} labels={plural} />
     </>
@@ -118,9 +131,18 @@ export function ProgramacionPage() {
             </div>
             <ApartadosIndice apartados={filtrar(apartados)} selectedId={selected ?? undefined} onSelect={seleccionar}
               onNuevo={() => crear('apartado')} />
-            {seccion('Unidades didácticas', 'unidad', unidades, ['Terminadas', 'En curso', 'Sin empezar'], 'Nueva unidad')}
+            {sinColocar.length > 0 && (
+              <>
+                <div className="seccion-cabecera">
+                  <h2 className="seccion-titulo">Sin colocar</h2>
+                </div>
+                <p className="small muted">Apartados que ya no están en el índice, con todo lo que tenían. Abre cada uno, mueve sus pasos, notas y enlaces con «Mover a…» y, cuando esté vacío, bórralo.</p>
+                <ApartadosIndice apartados={filtrar(sinColocar)} selectedId={selected ?? undefined} onSelect={seleccionar} />
+              </>
+            )}
+            {seccion('Unidades de trabajo', 'unidad', unidades, ['Terminadas', 'En curso', 'Sin empezar'], 'Nueva UT')}
             <FichaGrid fichas={filtrar(unidades)} color={COLOR} selectedId={selected ?? undefined} onSelect={seleccionar}
-              galeria nuevo={{ texto: 'Nueva unidad', onClick: () => crear('unidad') }} />
+              galeria nuevo={{ texto: 'Nueva UT', onClick: () => crear('unidad') }} />
           </div>
 
           {/* Consulta: lo que se quiere tener a mano mientras se escribe la programación */}
@@ -128,6 +150,7 @@ export function ProgramacionPage() {
         </div>
       </div>
       {ficha && <FichaPanel key={ficha.id} ficha={ficha} color={COLOR} onClose={() => setSelected(null)} />}
+      {editandoIndice && <IndiceDialog onGuardar={guardarIndice} onClose={() => setEditandoIndice(false)} />}
       {pagina && <PaginaPanel key={pagina.id} pagina={pagina} editarAlAbrir={pagina.id === recienCreada} color={COLOR} icono="texto"
         onClose={() => { setPaginaId(null); setRecienCreada(null); }} />}
     </div>

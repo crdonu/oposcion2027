@@ -6,6 +6,7 @@ import { estadoPaso } from '../../domain/rules';
 import { shortDate, today } from '../../domain/dates';
 import * as uc from '../../application/useCases';
 import { useStore } from '../state/AppStore';
+import { MenuMas } from './Menu';
 import { Icon } from './Icons';
 import { Checkbox } from './ui';
 import { NotaRender } from './notaFormat';
@@ -103,8 +104,10 @@ function TextoLargo({ valor, nombre, onGuardar }: { valor?: string; nombre: stri
   );
 }
 
-export function PasoItem({ fichaId, paso, abierto, onToggle, borrable = true }: {
+export function PasoItem({ fichaId, paso, abierto, onToggle, borrable = true, onMover }: {
   fichaId: string; paso: Paso; abierto: boolean; onToggle?: () => void; borrable?: boolean;
+  /** Si se da, las opciones del paso van en un menú «⋯» con «Mover a…» y «Borrar». */
+  onMover?: () => void;
 }) {
   const { run } = useStore();
   const estado = estadoPaso(paso);
@@ -139,7 +142,12 @@ export function PasoItem({ fichaId, paso, abierto, onToggle, borrable = true }: 
             <Icon name="right" size={16} />
           </button>
         )}
-        {borrable && <button type="button" className="icon-btn subtle" aria-label="Borrar paso" onClick={borrar}><Icon name="trash" size={16} /></button>}
+        {onMover ? (
+          <MenuMas label="Opciones del paso" opciones={[
+            { label: 'Mover a…', onClick: onMover },
+            ...(borrable ? [{ label: 'Borrar', onClick: borrar, danger: true }] : []),
+          ]} />
+        ) : borrable && <button type="button" className="icon-btn subtle" aria-label="Borrar paso" onClick={borrar}><Icon name="trash" size={16} /></button>}
       </div>
 
       {abierto && (

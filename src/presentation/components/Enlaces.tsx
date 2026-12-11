@@ -18,7 +18,7 @@ function imagenDe(url: string): string {
   return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w2000` : url;
 }
 
-function Esquema({ e, onToggle, onBorrar }: { e: Enlace; onToggle: () => void; onBorrar: () => void }) {
+function Esquema({ e, onToggle, onBorrar, onMover }: { e: Enlace; onToggle: () => void; onBorrar: () => void; onMover?: () => void }) {
   const [error, setError] = useState(false);
   const [grande, setGrande] = useState(false);
   return (
@@ -38,6 +38,7 @@ function Esquema({ e, onToggle, onBorrar }: { e: Enlace; onToggle: () => void; o
         <MenuMas label={`Opciones de ${e.titulo}`} opciones={[
           { label: 'Abrir en Drive', onClick: () => window.open(e.url, '_blank', 'noreferrer') },
           { label: 'Ver solo como enlace', onClick: onToggle },
+          ...(onMover ? [{ label: 'Mover a…', onClick: onMover }] : []),
           { label: 'Quitar', onClick: onBorrar, danger: true },
         ]} />
       </figcaption>
@@ -56,8 +57,10 @@ function web(url: string): string {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
 }
 
-export function EnlacesSection({ enlaces, onAdd, onToggle, onRemove, conIcono = false }: {
+export function EnlacesSection({ enlaces, onAdd, onToggle, onRemove, onMove, conIcono = false }: {
   enlaces: Enlace[];
+  /** Si se da, cada enlace tiene «Mover a…» en su menú. */
+  onMove?: (id: string) => void;
   conIcono?: boolean;
   onAdd: (titulo: string, url: string, mostrar: boolean) => void;
   onToggle: (id: string, mostrar: boolean) => void;
@@ -83,7 +86,7 @@ export function EnlacesSection({ enlaces, onAdd, onToggle, onRemove, conIcono = 
         <section className="ficha-section">
           <div className="esquemas">
             {esquemas.map((e) => (
-              <Esquema key={e.id} e={e} onToggle={() => onToggle(e.id, false)} onBorrar={() => confirm('¿Quitarlo de aquí? (El archivo sigue en tu Drive.)') && onRemove(e.id)} />
+              <Esquema key={e.id} e={e} onMover={onMove ? () => onMove(e.id) : undefined} onToggle={() => onToggle(e.id, false)} onBorrar={() => confirm('¿Quitarlo de aquí? (El archivo sigue en tu Drive.)') && onRemove(e.id)} />
             ))}
           </div>
         </section>
@@ -97,6 +100,7 @@ export function EnlacesSection({ enlaces, onAdd, onToggle, onRemove, conIcono = 
             <a href={e.url} target="_blank" rel="noreferrer"><span className="enlace-nombre">{e.titulo}</span><span className="enlace-web">{web(e.url)}</span></a>
             <MenuMas label={`Opciones de ${e.titulo}`} opciones={[
               { label: 'Mostrar aquí', onClick: () => onToggle(e.id, true) },
+              ...(onMove ? [{ label: 'Mover a…', onClick: () => onMove(e.id) }] : []),
               { label: 'Quitar', onClick: () => onRemove(e.id), danger: true },
             ]} />
           </div>

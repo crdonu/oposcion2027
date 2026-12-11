@@ -12,7 +12,7 @@ function Pendientes({ f }: { f: Ficha }) {
 }
 
 export function ApartadosIndice({ apartados, selectedId, onSelect, onNuevo }: {
-  apartados: Ficha[]; selectedId?: string; onSelect: (id: string) => void; onNuevo: () => void;
+  apartados: Ficha[]; selectedId?: string; onSelect: (id: string) => void; onNuevo?: () => void;
 }) {
   const arrastre = useArrastrarFichas();
   return (
@@ -21,7 +21,7 @@ export function ApartadosIndice({ apartados, selectedId, onSelect, onNuevo }: {
         <TarjetaPagina key={f.id} f={f} portada={f.codigo?.trim() || `${f.numero}.`} seleccionada={f.id === selectedId}
           arrastre={arrastre} onSelect={onSelect} extra={<Pendientes f={f} />} />
       ))}
-      <TarjetaNueva texto="Nuevo apartado" onClick={onNuevo} />
+      {onNuevo && <TarjetaNueva texto="Nuevo apartado" onClick={onNuevo} />}
     </div>
   );
 }

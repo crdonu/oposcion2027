@@ -677,3 +677,10 @@ textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; pad
 .seccion-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
 .seccion-titulo { font-size: 18px; font-weight: 600; margin: 0; }
 .libro-accesos .seccion-titulo { margin-bottom: 8px; }
+
+/* Editar índice */
+.dialog-indice { width: min(760px, calc(100vw - 32px)); }
+.indice-texto { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; min-height: 320px; }
+.indice-plan { max-height: 55vh; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.indice-grupo h3 { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+.indice-grupo ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }

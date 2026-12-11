@@ -1,14 +1,15 @@
 // Ficha de detalle: se abre a la derecha y puede ponerse a pantalla completa.
 import { lazy, Suspense, useState, type CSSProperties } from 'react';
-import { ESTADOS, ESTADO_LABEL, FICHA_PREFIX, type Estado, type Ficha, type FichaKind } from '../../domain/entities';
+import { ESTADOS, ESTADO_LABEL, FICHA_PREFIX, etiquetaNumero, type Estado, type Ficha, type FichaKind } from '../../domain/entities';
 import { estadoPaso, progresoPasos } from '../../domain/rules';
 import * as uc from '../../application/useCases';
-import { CODIGO_UNIDADES } from '../../application/indice';
 import { useStore } from '../state/AppStore';
 import { Icon } from './Icons';
 import { NotaRender } from './notaFormat';
 import { EnlacesSection } from './Enlaces';
 import { PasoItem } from './PasoItem';
+import { MoverDialog } from './MoverDialog';
+import { claveTitulo } from '../../application/editarIndice';
 
 // El editor se descarga solo cuando hace falta.
 const NotaEditor = lazy(() => import('./NotaEditor'));
@@ -40,7 +41,7 @@ function Anillo({ hechos, total }: { hechos: number; total: number }) {
 }
 
 /** Cabecera de la ficha: «Apartado B.3.1», «Tema 13»… */
-const cabecera = (f: Ficha) => `${FICHA_PREFIX[f.kind]} ${f.kind === 'apartado' && f.codigo?.trim() ? f.codigo.trim() : f.numero}`;
+const cabecera = (f: Ficha) => (f.kind === 'apartado' ? `Apartado ${f.codigo?.trim() || f.numero}` : etiquetaNumero(f.kind, f.numero));
 
 export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: string; onClose: () => void }) {
   const { run } = useStore();
@@ -49,6 +50,7 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
   const [nuevaNota, setNuevaNota] = useState('');
   const [notaAbierta, setNotaAbierta] = useState(false);
   const [editNota, setEditNota] = useState<{ id: string; texto: string } | null>(null);
+  const [mover, setMover] = useState<{ lista: 'pasos' | 'notas' | 'enlaces'; id: string; que: string } | null>(null);
   const [abiertos, setAbiertos] = useState<Set<string>>(() => new Set());
   const [ocultarHechos, setOcultarHechos] = useState(leerOcultar);
   // Al añadir un paso se abre solo, para ver sus opciones (quién lo pide, cuándo, referencia…).
@@ -145,9 +147,9 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
           </select>
         </div>
 
-        {esApartado && ficha.codigo?.trim() === CODIGO_UNIDADES && (
+        {esApartado && /\bunidades\b/.test(claveTitulo(ficha.titulo)) && (
           <p className="small ficha-aviso">
-            Aquí se desarrollan las unidades UD1 a UD12. Cada una tiene su ficha en «Unidades didácticas».{' '}
+            Cada unidad de trabajo (UT0, UT1…) tiene su propia ficha en «Unidades de trabajo».{' '}
             <button type="button" className="link-btn" onClick={irAUnidades}>Ir a las unidades</button>
           </p>
         )}
@@ -163,7 +165,8 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
             )}
           </div>
           {pasosVisibles.map((p) => (
-            <PasoItem key={p.id} fichaId={id} paso={p} abierto={abiertos.has(p.id)} onToggle={() => alternarPaso(p.id)} />
+            <PasoItem key={p.id} fichaId={id} paso={p} abierto={abiertos.has(p.id)} onToggle={() => alternarPaso(p.id)}
+              onMover={() => setMover({ lista: 'pasos', id: p.id, que: 'el paso' })} />
           ))}
           <form className="add-row" onSubmit={(e) => { e.preventDefault(); addPaso(); }}>
             <input value={nuevoPaso} placeholder="+ Añadir paso" aria-label="Nuevo paso" onChange={(e) => setNuevoPaso(e.target.value)} />
@@ -173,7 +176,8 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
         <EnlacesSection conIcono enlaces={ficha.enlaces}
           onAdd={(titulo, url, mostrar) => run((d) => uc.anadirEnlace(d, id, titulo, url, mostrar))}
           onToggle={(eid, mostrar) => run((d) => uc.editarEnlace(d, id, eid, { mostrar }))}
-          onRemove={(eid) => run((d) => uc.borrarEnlace(d, id, eid))} />
+          onRemove={(eid) => run((d) => uc.borrarEnlace(d, id, eid))}
+          onMove={(eid) => setMover({ lista: 'enlaces', id: eid, que: 'el enlace' })} />
 
         <section className="ficha-section">
           <h3><Icon name="texto" size={17} />Notas</h3>
@@ -182,6 +186,7 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
               <div className="nota-head">
                 <span className="small muted">{fecha(n.creada)}{n.editada ? ' · editada' : ''}</span>
                 <span className="row">
+                  <button className="icon-btn subtle" aria-label="Mover nota a otro sitio" title="Mover a…" onClick={() => setMover({ lista: 'notas', id: n.id, que: 'la nota' })}><Icon name="right" size={15} /></button>
                   <button className="icon-btn subtle" aria-label="Editar nota" onClick={() => setEditNota({ id: n.id, texto: n.texto })}><Icon name="edit" size={15} /></button>
                   <button className="icon-btn subtle" aria-label="Borrar nota" onClick={() => confirm('¿Borrar esta nota?') && run((d) => uc.borrarNota(d, id, n.id))}><Icon name="trash" size={15} /></button>
                 </span>
@@ -211,8 +216,13 @@ export function FichaPanel({ ficha, color, onClose }: { ficha: Ficha; color: str
           )}
         </section>
 
+        {mover && (
+          <MoverDialog que={mover.que} desde={ficha} onClose={() => setMover(null)}
+            onMover={(hasta) => run((d) => uc.moverElemento(d, mover.lista, id, mover.id, hasta))} />
+        )}
+
         <div className="ficha-pie">
-          <button className="link-btn link-danger" onClick={borrar}><Icon name="trash" size={14} />Borrar {FICHA_PREFIX[ficha.kind].toLowerCase()}</button>
+          <button className="link-btn link-danger" onClick={borrar}><Icon name="trash" size={14} />Borrar {ficha.kind === 'unidad' ? 'UT' : FICHA_PREFIX[ficha.kind].toLowerCase()}</button>
         </div>
       </div>
     </aside>

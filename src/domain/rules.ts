@@ -1,5 +1,6 @@
 // Reglas de negocio puras: progreso, atrasos, ritmo de estudio, índice y pasos.
 import type { AppData, Estado, Ficha, FichaKind, Paso, Tarea } from './entities';
+import { etiquetaNumero } from './entities';
 import { startOfWeek, weeksBetween } from './dates';
 
 export interface Progreso {
@@ -144,8 +145,7 @@ export function compararCodigos(a: string, b: string): number {
 export function etiquetaFicha(f: Ficha): string {
   const codigo = codigoDe(f);
   if (codigo) return codigo;
-  const prefix = { tema: 'Tema', caso: 'Caso', apartado: '', unidad: 'Unidad' }[f.kind];
-  return prefix ? `${prefix} ${f.numero}` : `${f.numero}.`;
+  return f.kind === 'apartado' ? `${f.numero}.` : etiquetaNumero(f.kind, f.numero);
 }
 
 /** Nombre completo: «Tema 13 · Título», «B.3.1 Título», «5. Elementos curriculares» o solo la etiqueta si no tiene título. */

@@ -1,7 +1,7 @@
 // Datos con los que arranca la aplicación la primera vez.
 import type { AppData, Ficha, FichaKind, Requisito, RequisitoGrupo, SeccionConvocatoria } from '../domain/entities';
 import { newId } from './ids';
-import { INDICE, nuevoApartado } from './indice';
+import { leerIndice } from './editarIndice';
 
 function fichas(kind: FichaKind, titulos: string[]): Ficha[] {
   return titulos.map((titulo, i) => ({
@@ -11,8 +11,20 @@ function fichas(kind: FichaKind, titulos: string[]): Ficha[] {
 
 const vacios = (n: number) => Array.from({ length: n }, () => '');
 
-/** Apartados de la programación: el índice con sus códigos (y sus pasos iniciales, en `indice.ts`). */
-const APARTADOS = (): Ficha[] => INDICE.map(([codigo, titulo], i) => nuevoApartado(codigo, titulo, i + 1, i + 1));
+/** Índice con el que empieza una cuenta nueva. Después la usuaria lo cambia con «Editar índice». */
+const INDICE_INICIAL = `1 Introducción
+2 Marco normativo
+3 Desarrollo curricular
+4 Propuesta de unidades de trabajo
+5 Metodología didáctica
+6 Propuesta dual y fase de formación en empresa
+7 Evaluación
+8 Conclusión
+9 Bibliografía`;
+
+const APARTADOS = (): Ficha[] => leerIndice(INDICE_INICIAL).entradas.map(({ codigo, titulo }, i) => ({
+  id: newId(), kind: 'apartado', numero: i + 1, codigo, titulo, estado: 'sin_empezar', orden: i + 1, pasos: [], enlaces: [], notas: [],
+}));
 
 const CONTENIDO = [
   'Introducción',

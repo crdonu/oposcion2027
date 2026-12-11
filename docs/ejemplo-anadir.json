@@ -3,7 +3,7 @@
   "fichas": [
     {
       "kind": "apartado",
-      "codigo": "B.5.1",
+      "codigo": "3.5.1",
       "titulo": "Principios y estrategias metodológicas",
       "pasos": [
         {
@@ -19,7 +19,7 @@
     },
     {
       "kind": "apartado",
-      "codigo": "B.3.1",
+      "codigo": "3.3.1",
       "pasos": [
         "Revisar los resultados de aprendizaje del módulo",
         { "texto": "Ponderar los criterios de evaluación", "origenes": ["preparador", "orientaciones"], "fecha": "2026-12-18", "porComprobar": true }
@@ -33,7 +33,7 @@
     }
   ],
   "tareas": [
-    { "titulo": "Repasar la metodología entera", "fecha": "2026-12-19", "ficha": { "kind": "apartado", "codigo": "B.5" } }
+    { "titulo": "Repasar la metodología entera", "fecha": "2026-12-19", "ficha": { "kind": "apartado", "codigo": "3.5" } }
   ],
   "requisitos": [
     { "grupo": "formato", "texto": "Paginación en todas las hojas" }

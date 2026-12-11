@@ -5,63 +5,60 @@ import { newId } from './ids';
 
 /** Índice de la programación, en orden: [código, título]. */
 export const INDICE: Array<[string, string]> = [
-  ['Introducción', 'Identificación del título y del módulo (denominación, duración y curso)'],
-  ['A', 'Fundamentación'],
-  ['A.1', 'Legislación'],
-  ['A.2', 'Aspectos psicopedagógicos'],
-  ['A.3', 'Contextualización: entorno, centro y alumnado'],
-  ['B', 'Desarrollo curricular'],
-  ['B.1', 'Competencia general, competencias profesionales y para la empleabilidad y estándares de competencia'],
-  ['B.2', 'Objetivos generales del ciclo relacionados con el módulo'],
-  ['B.3', 'Resultados de aprendizaje, criterios de evaluación y contenidos'],
-  ['B.3.1', 'Relación entre resultados de aprendizaje, criterios de evaluación y contenidos'],
-  ['B.3.2', 'Contenidos transversales: igualdad, prevención de la violencia y no discriminación'],
-  ['B.4', 'Unidades didácticas'],
-  ['B.4.1', 'Relación de unidades didácticas'],
-  ['B.4.2', 'Secuenciación y distribución temporal'],
-  ['B.4.3', 'Desarrollo de las unidades: competencias, contenidos y actividades'],
-  ['B.5', 'Metodología'],
-  ['B.5.1', 'Principios y estrategias metodológicas'],
-  ['B.5.2', 'Actividades de enseñanza-aprendizaje'],
-  ['B.5.3', 'Organización y recursos didácticos'],
-  ['B.5.4', 'Formación en la empresa'],
-  ['B.6', 'Evaluación del alumnado'],
-  ['B.6.1', 'Actividades e instrumentos de evaluación'],
-  ['B.6.2', 'Criterios de calificación'],
-  ['B.6.3', 'Refuerzo y recuperación'],
-  ['B.7', 'Medidas de atención al alumnado con necesidades específicas de apoyo educativo: adaptaciones de acceso y diseño universal'],
-  ['B.8', 'Evaluación de la propia práctica docente'],
-  ['Conclusión', 'Conclusión'],
-  ['Bibliografía', 'Bibliografía (de aula y departamento, y webgrafía)'],
+  ['1', 'Introducción'],
+  ['2', 'Marco normativo'],
+  ['3', 'Desarrollo curricular'],
+  ['3.1', 'Competencia general, competencias profesionales y para la empleabilidad y estándares de competencia'],
+  ['3.2', 'Objetivos generales del ciclo relacionados con el módulo'],
+  ['3.3', 'Resultados de aprendizaje, criterios de evaluación y contenidos'],
+  ['3.3.1', 'Relación entre resultados de aprendizaje, criterios de evaluación y contenidos'],
+  ['3.3.2', 'Contenidos transversales: igualdad, prevención de la violencia y no discriminación'],
+  ['3.4', 'Unidades didácticas'],
+  ['3.4.1', 'Relación de unidades didácticas'],
+  ['3.4.2', 'Secuenciación y distribución temporal'],
+  ['3.4.3', 'Desarrollo de las unidades: competencias, contenidos y actividades'],
+  ['3.5', 'Metodología'],
+  ['3.5.1', 'Principios y estrategias metodológicas'],
+  ['3.5.2', 'Actividades de enseñanza-aprendizaje'],
+  ['3.5.3', 'Organización y recursos didácticos'],
+  ['3.5.4', 'Formación en la empresa'],
+  ['3.6', 'Evaluación del alumnado'],
+  ['3.6.1', 'Actividades e instrumentos de evaluación'],
+  ['3.6.2', 'Criterios de calificación'],
+  ['3.6.3', 'Refuerzo y recuperación'],
+  ['3.7', 'Medidas de atención al alumnado con necesidades específicas de apoyo educativo: adaptaciones de acceso y diseño universal'],
+  ['3.8', 'Evaluación de la propia práctica docente'],
+  ['4', 'Conclusión'],
+  ['5', 'Bibliografía'],
 ];
 
 /** Pasos con los que empiezan algunos apartados. */
 export const PASOS_INICIALES: Record<string, string[]> = {
-  'Introducción': ['Denominación', 'Código', 'Duración', 'Curso', 'Régimen dual'],
-  'B.3.1': ['Tabla de RA, CE y contenidos'],
-  'B.5.4': ['Protocolos de renuncia'],
-  'B.7': ['Principio de diseño universal', 'Medidas generales', 'Medidas específicas', 'Adaptaciones de acceso'],
+  '1': ['Denominación', 'Código', 'Duración', 'Curso', 'Régimen dual'],
+  '3.3.1': ['Tabla de RA, CE y contenidos'],
+  '3.5.4': ['Protocolos de renuncia'],
+  '3.7': ['Principio de diseño universal', 'Medidas generales', 'Medidas específicas', 'Adaptaciones de acceso'],
 };
 
 /** Código del apartado de la sección «Unidades didácticas». */
-export const CODIGO_UNIDADES = 'B.4.3';
+export const CODIGO_UNIDADES = '3.4.3';
 
 /** Apartado para las correcciones que afectan a todo el documento. */
 export const CODIGO_GENERAL = 'General';
 
-/** Apartados antiguos (por título) y en qué se convierten. `null`: se une a «Introducción». */
+/** Apartados antiguos (por título) y en qué se convierten. `null`: se une a «1. Introducción». */
 const CONVERSION: Array<[string, string | null]> = [
-  ['Introducción', 'Introducción'],
-  ['Fundamentación', 'A'],
-  ['Contextualización', 'A.3'],
+  ['Introducción', '1'],
+  ['Fundamentación', '2'],
+  ['Contextualización', null],
   ['Identificación del título y del módulo', null],
-  ['Elementos curriculares', 'B'],
-  ['Unidades didácticas', 'B.4'],
-  ['Metodología', 'B.5'],
-  ['Formación en empresa (FP Dual)', 'B.5.4'],
-  ['Evaluación', 'B.6'],
-  ['Atención a la diversidad', 'B.7'],
-  ['Evaluación de la propia práctica docente', 'B.8'],
+  ['Elementos curriculares', '3'],
+  ['Unidades didácticas', '3.4'],
+  ['Metodología', '3.5'],
+  ['Formación en empresa (FP Dual)', '3.5.4'],
+  ['Evaluación', '3.6'],
+  ['Atención a la diversidad', '3.7'],
+  ['Evaluación de la propia práctica docente', '3.8'],
 ];
 
 const tituloDe = (codigo: string) => INDICE.find(([c]) => c === codigo)?.[1] ?? codigo;
@@ -127,7 +124,7 @@ export function convertirIndice(d: AppData): { data: AppData; plan: PlanConversi
   if (creados.length) lineas.push({ donde: 'Apartados nuevos', que: creados.join(', ') });
 
   // 3. Unir «Identificación del título y del módulo» a «Introducción».
-  const intro = conCodigo('Introducción');
+  const intro = conCodigo('1');
   for (const f of aUnir) {
     if (!intro) break;
     const textos = new Set(intro.pasos.map((p) => p.texto.trim().toLowerCase()));

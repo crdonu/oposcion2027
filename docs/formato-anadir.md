@@ -10,7 +10,7 @@ El archivo es un JSON con esta forma (todo es opcional salvo `"tipo"`):
   "fichas": [
     {
       "kind": "apartado",
-      "codigo": "B.5.1",
+      "codigo": "3.5.1",
       "titulo": "Principios y estrategias metodológicas",
       "pasos": [
         "Paso solo con texto",
@@ -31,7 +31,7 @@ El archivo es un JSON con esta forma (todo es opcional salvo `"tipo"`):
     { "kind": "tema", "numero": 13, "pasos": ["Hacer el esquema"] }
   ],
   "tareas": [
-    { "titulo": "Qué hay que hacer", "fecha": "2026-11-30", "tipo": "programacion", "ficha": { "kind": "apartado", "codigo": "B.5.1" } }
+    { "titulo": "Qué hay que hacer", "fecha": "2026-11-30", "tipo": "programacion", "ficha": { "kind": "apartado", "codigo": "3.5.1" } }
   ],
   "requisitos": [
     { "grupo": "contenido", "texto": "Texto del requisito" }
@@ -42,7 +42,7 @@ El archivo es un JSON con esta forma (todo es opcional salvo `"tipo"`):
 ## Fichas
 
 - `kind`: `tema`, `caso`, `apartado` (de la programación) o `unidad` (didáctica).
-- Los apartados se buscan por `codigo` («Introducción», «A», «B.3.1», «Conclusión»…). El código se compara sin distinguir mayúsculas ni espacios de más.
+- Los apartados se buscan por `codigo` («1», «2», «3.3.1», «4»…). El código se compara sin distinguir mayúsculas ni espacios de más.
 - Los temas, casos y unidades (y los apartados antiguos sin código) se buscan por `numero`, el número que se ve en la tarjeta.
 - Si no hay ningún apartado con ese código y la ficha trae `titulo`, se crea: va detrás del apartado con el código anterior más cercano (por ejemplo, «B.5.5» detrás de «B.5.4»). Si no trae título, se ignora con un aviso.
 - El código `General` («Todo el documento») va al principio del índice.

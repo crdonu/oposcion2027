@@ -120,6 +120,7 @@ function rangoInicial(parte: string): number {
   if (p === 'general') return -2;
   if (p === 'introduccion') return -1;
   if (/^[a-z]$/.test(p)) return p.charCodeAt(0) - 96;
+  if (/^\d+$/.test(p)) return 30 + Number(p); // índice numérico: 1, 2, 3…
   if (p === 'conclusion') return 101;
   if (p === 'bibliografia') return 102;
   return 100;
@@ -152,6 +153,7 @@ export function nombreFicha(f: Ficha): string {
   if (!f.titulo) return etiquetaFicha(f);
   const codigo = codigoDe(f);
   if (codigo) {
+    if (/^\d+$/.test(codigo)) return `${codigo}. ${f.titulo}`; // «1. Introducción»
     if (!esPalabra(codigo)) return `${codigo} ${f.titulo}`;
     // «Introducción»: si el título ya empieza por la palabra, no se repite.
     return sinTildes(f.titulo.toLowerCase()).startsWith(sinTildes(codigo.toLowerCase())) ? f.titulo : `${codigo} · ${f.titulo}`;

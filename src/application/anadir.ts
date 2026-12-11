@@ -2,12 +2,12 @@
 // Formato del archivo (JSON), todo opcional salvo "tipo" (más detalle en docs/formato-anadir.md):
 // {
 //   "tipo": "oposicion-anadir",
-//   "fichas": [ { "kind": "apartado", "codigo": "B.3.1", "titulo": "…",      (o "numero": 5)
+//   "fichas": [ { "kind": "apartado", "codigo": "3.3.1", "titulo": "…",      (o "numero": 5)
 //                 "pasos": ["…", { "texto": "…", "origenes": ["preparador"], "referencia": "…", "cita": "…",
 //                                  "notas": "…", "fecha": "2026-12-15", "estado": "sin_empezar", "porComprobar": true }],
 //                 "notas": ["…"], "enlaces": [{ "titulo": "…", "url": "https://…" }] } ],
 //   "tareas": [ { "titulo": "…", "fecha": "2026-11-30", "tipo": "programacion",
-//                 "ficha": { "kind": "apartado", "codigo": "B.3.1" } } ],
+//                 "ficha": { "kind": "apartado", "codigo": "3.3.1" } } ],
 //   "requisitos": [ { "grupo": "contenido", "texto": "…" } ]
 // }
 import {

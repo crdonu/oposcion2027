@@ -684,3 +684,11 @@ textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; pad
 .indice-plan { max-height: 55vh; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
 .indice-grupo h3 { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
 .indice-grupo ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+
+/* Semana: si el espacio no da para 7 columnas legibles (pantalla partida, ventana estrecha),
+   los días se ponen uno debajo de otro, como en el móvil. */
+.content { container-type: inline-size; container-name: contenido; }
+@container contenido (max-width: 1040px) {
+  .week-grid { grid-template-columns: 1fr; min-height: 0; }
+  .week-col { min-height: 0; }
+}
